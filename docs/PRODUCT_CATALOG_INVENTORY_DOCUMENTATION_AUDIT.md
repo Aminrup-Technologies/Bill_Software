@@ -44,7 +44,9 @@ status :
  M Bill_Software/Web.config
  M docs/HANDOFF.md
  M docs/SOLUTION_INDEX.md
-?? Bill_Software/corporate/business/sql/category_merger_live_verify.sql
+# HISTORICAL: shown as untracked (??) in the original audit.
+# CURRENT (2026-11-30 Inspect): file is TRACKED on July_to_Sept26_DevNSupport (commit 55ab36d); read-only LIVE verify companion.
+Bill_Software/corporate/business/sql/category_merger_live_verify.sql
 ```
 
 These six entries were **pre-existing**. They were left untouched. Two of them matter for evidence reading: `docs/HANDOFF.md` and `docs/SOLUTION_INDEX.md` on disk differ from HEAD (`git diff --stat`: HANDOFF +32/−? lines, SOLUTION_INDEX 2 lines). The differences are Wave-1 Attendance/Leave status wording only — **no Product/Inventory text changed** — so the register below is valid for both disk and HEAD content on this topic. See §8 (C-09) for one HANDOFF statement this audit found contradicted by the tree.
@@ -323,7 +325,7 @@ Every register row carries exactly one label:
 |----|-----------------------|--------|----------|
 | MT-01 | Target classes: `tbl_NewProduct` = SHARED_MASTER (Product identity); `tbl_NewparentProduct` = SHARED_MASTER (Category identity); `Stores` = SHARED_MASTER; `tbl_stock` = SHARED_MASTER (physical-stock ledger); `tbl_StockAdjustments` = TRANSACTION_OWNED | **(1) DONE** (ratified) | `ADR-002` §2.1, §2.2, D8 |
 | MT-02 | Implementation sequence is Gates 1–11; Gate 1 complete (2026-10-01); **Gate 2 BLOCKED**; Gate 3 not authorized | **(2) PEND** | `UAT_MIGRATION_GOVERNANCE.md` §2; `HANDOFF.md` → Current Task/Pending Work; `SOLUTION_INDEX.md` |
-| MT-03 | Gate 2 blockers on record: SQL Agent job-step text unreadable (`execute_query is disabled`); no `flamex_live` census (X-18); X-19 not re-run; X-20/21/22 unchanged; repository-owner approval absent; X-23/24/25/28/31 open | **(2) PEND** | `GATE2` §15, §16.1; `HANDOFF.md` |
+| MT-03 | Gate 2 blockers on record: X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified; formal X-18 still open (partial LIVE Category Merger census 2026-11-30 in Project store ≠ exit); X-19 not re-run; X-20/21/22 unchanged; repository-owner approval absent; X-23/24/25/28/31 open; FLM-10 this-pair COMPLETE does not exit Gate 2 | **(2) PEND** | `GATE2` §15, §16.1; `HANDOFF.md`; Project store FLM-10 / x18 census |
 | MT-04 | Current tables keep their `CompanyID` columns and tenant queries keep the `CompanyID` filter until Gate 7 | **(1) DONE** (standing constraint) | `ARCHITECTURE.md` → "Multi-tenant isolation principles" |
 | MT-05 | Purchase root lacks a direct `CompanyID`, which is the tenant carrier for every stock-posting transaction (`tbl_Purches`, 163 rows) | **(2) PEND** — X-06 BACKFILL_RULE_REQUIRED; vendor join "not admissible" as the backfill source | `ADR-002` §2.2, D7; `UAT_MIGRATION_GOVERNANCE.md` X-06; `GATE2` §7.1 |
 | MT-06 | "D1–D8, S1, S2 are not reopened" and a conflicting observed fact "is a registered exception", not a reason to reopen | **(1) DONE** (governance rule) | `UAT_MIGRATION_GOVERNANCE.md` §1 rule 4; `ADR-002` intro |
@@ -427,8 +429,8 @@ Attendance & Leave Wave 2 is **DEFERRED/PARKED**; Attendance rules-engine resili
 
 | Blocked item | What the documents say | Consequence for Product/Inventory |
 |--------------|------------------------|-----------------------------------|
-| X-11 | 22/22 UAT module bodies recorded (2026-11-05); `msdb.dbo.sysjobsteps` "could not be read (`execute_query is disabled`)"; "Do not treat the rejected query as proof that no job touches stock" | **Unknown whether any SQL Agent job writes stock or master quantity** — an "unbounded rollback risk" (Gate 2 §14) |
-| X-18 | `flamex_live` census of every ADR-002 §2/§7 object **not run**; "UAT counts are not production counts" | Production row counts for `tbl_stock`, `tbl_StockAdjustments`, invoice children, legacy product pair: **unknown** |
+| X-11 | 22/22 UAT module bodies recorded (2026-11-05); **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified; a rejected query is not a zero-row result and is not proof that no job touches stock | **Unknown whether any SQL Agent job writes stock or master quantity** — an "unbounded rollback risk" (Gate 2 §14) |
+| X-18 | Formal `flamex_live` census of every ADR-002 §2/§7 object **still open**; partial Category Merger verify census 2026-11-30 exists in Project store (`docs/x18-flamex-live-census-evidence-report.md`) — **not** exit; "UAT counts are not production counts" | Production sizing incomplete; `tbl_StockAdjustments` / `CompanyStore` / `vw_StockReconciliation` remain UNKNOWN on that census login |
 | X-19 | 8 Sep catalog facts (e.g. `CompanyID` on `tbl_Factory`, transaction children, `Stores.StoreId` uniqueness, `tbl_StockAdjustments.Applied` distribution) **not re-verified** | Several ADR-002 matrix cells rest on an unverified snapshot |
 | X-30 | `Stores.StoreId` uniqueness unverified live | Stock grain constraint cannot be designed |
 | Body-level unknowns | `tbl_NewProduct.Quantity` / `Quantity_Num` SQL column types "**PENDING VERIFICATION**" (`business_process/01` §8); "Whether one product has one stock row per store is PENDING VERIFICATION" (`02` §15) | Cannot state column semantics from documents |
@@ -583,7 +585,8 @@ To keep the baseline clean, this audit asserts **no** new requirements. The foll
 3. **No pagination.** Markdown has no page numbers, so traceability is path + heading; PDF/DOCX/XLSX pagination does not exist because **no such files are present** in the repository.
 4. **Archived review artefacts were not used as requirements** even where they contain requirement-shaped statements (47 gap findings etc.), because their own headers and `SOLUTION_INDEX.md` disclaim them.
 5. **Working tree vs HEAD.** `docs/HANDOFF.md` and `docs/SOLUTION_INDEX.md` carry pre-existing uncommitted edits (Wave-1 attendance wording only). This register was read from the working tree; no Product/Inventory sentence differs between the two versions. One HANDOFF statement is contradicted by tree state (§6 C-08) and was left unresolved.
-6. **The `flamex_live` database was not consulted** — and the documentation says a live census has never been run (X-18). Any statement about production inventory data is therefore unavailable, not merely unverified.
+6. **The `flamex_live` database was not consulted** during this audit. **FLM-14 annotation (2026-11-30):** a *partial* Category Merger verify census later exists in Project store only; **formal** X-18 remains open. Do not read that partial census as audit-time evidence or as Gate 2 exit. Original audit sentences that said a live census had "never been run" are superseded **only** for that partial Category Merger verify — not for formal X-18 / X-19.
+7. **FLM-14 annotation (2026-11-30):** FLM-10 Option C this-pair (TOOLS 43→12 / WELDING 20→14; `[RETIRED-FLM-10]` keep-rows; NR untouched) is COMPLETE in Project store. A7 UI smoke **NOT PERFORMED**. Does not close X-18/X-21, authorize Gate 3, or grant Implementation Authorization.
 
 ---
 
@@ -593,5 +596,5 @@ To keep the baseline clean, this audit asserts **no** new requirements. The foll
 - **Product Category and Product Master are the only two areas documented as implemented** (`business_process/01` "Implemented"; master index §9). Everything downstream of them is "Partially Implemented" or "Gap".
 - **Inventory authority is decided but not implemented.** The documents ratify `tbl_stock.Quantity_Num` as the sole quantity of record and simultaneously record that current code writes three different quantity columns through separate paths, reads the master as "available stock", and posts sales against the master instead of the ledger.
 - **The three largest documented holes in this area are:** no GRN (explicit gap), no warehouse/`CompanyStore` master or stock-transfer object (approved logic, zero artefacts), and no sale-store rule (decision Open). Returns, reorder level and a stock ledger table are entirely absent from the documentation.
-- **All productive work is gated.** Gate 2 is BLOCKED on unreadable SQL Agent job steps, a missing `flamex_live` census, an un-re-run 8 Sep snapshot, and absent repository-owner approval; Gate 3 is not authorised; `FLMX … v1.0` states "Implementation Authorization: NOT GRANTED".
+- **All productive work is gated.** Gate 2 is BLOCKED on X-11 (SQL Agent job-step query rejected/not executed; definitions unverified), formal X-18 still open (partial LIVE Category Merger census ≠ exit), an un-re-run 8 Sep snapshot (X-19), and absent repository-owner approval; Gate 3 is not authorised; `FLMX … v1.0` states "Implementation Authorization: NOT GRANTED".
 - **No Product Catalog/Inventory roadmap, milestone plan, priority ranking, sprint, date or named owner exists.** The finding is reported explicitly rather than filled: the documents inspected for that purpose are `SOLUTION_INDEX.md`, `ARCHITECTURE.md`, `HANDOFF.md`, `CURSOR_RULES.md`, `CURSOR_SESSION.md`, all of `business_process/**`, all of `architecture/**` (including the 4 archived reviews), `page-catalog/**`, `docs/14`, `docs/22`, `docs/13`, `docs/sprint5_hardening_report.md`, `docs/MILESTONE_v2.1_Security_Foundation_Closure.md`, `docs/live_28_catalog_seed_evidence.md`, `docs/invoice_insert_data_lineage.md`, `docs/invoice_export_data_inventory.md`, `README.md`, `CONTRIBUTING.md`, `Output-Build.txt`, and the `.cursor` rule files.

@@ -5,10 +5,12 @@
 **Normative inputs:** [`ADR-002`](ADR-002_MultiTenancy_Ownership_Model.md) including Amendment A1, [`UAT_MIGRATION_GOVERNANCE.md`](UAT_MIGRATION_GOVERNANCE.md).  
 **Evidence inputs:** this repository; [`OWNERSHIP_AUDIT.md`](OWNERSHIP_AUDIT.md) (live `flamex_uat`, 2026-10-01); [`../page-catalog/UAT_CATALOG.md`](../page-catalog/UAT_CATALOG.md) and [`../page-catalog/SHARED_SCHEMA.md`](../page-catalog/SHARED_SCHEMA.md) (8 Sep 2026 snapshot); [`../page-catalog/SHARED_RUNTIME.md`](../page-catalog/SHARED_RUNTIME.md).
 
-**Result:** Repository-side inventory includes `dbo.tbl_CrossTenantDuplication` (§16.6 row 29). The supplied 2026-11-05 UAT collection recorded 22/22 module bodies (§12.2). Database-side inventory is still incomplete: the 2026-11-05 `flamex_uat` MCP job-step query was rejected because `execute_query` is disabled, and production was not profiled. **Gate 2 exit criteria are not met.** Gate 3 must not start. See §15.  
+**Result:** Repository-side inventory includes `dbo.tbl_CrossTenantDuplication` (§16.6 row 29). The supplied 2026-11-05 UAT collection recorded 22/22 module bodies (§12.2). Database-side inventory is still incomplete: X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified; production was not profiled. **Gate 2 exit criteria are not met.** Gate 3 must not start. See §15.
 **Addendum (2026-10-01, `0c5cc72`, read-only):** §16 records decision analysis for business / design blockers X-23, X-24, X-25, X-28, X-31. No decision has been recorded by the repository / project owner; all five stay **Open**. X-11, X-18, X-19 stay **Blocked**.  
 **Re-baseline (2026-11-05, HEAD `4918b977`, read-only):** §7.3 and §16.6 row 29 add `dbo.tbl_CrossTenantDuplication` from `282cfce`. Classification is **Open**. This note is not repository-owner approval.  
-**UAT module bodies (supplied flamex_uat MCP collection, `2026-11-05T02:55:01.975Z`):** server `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, database `flamex_uat`, SQL Server 2017 Express `14.0.2037.2`. `OBJECT_DEFINITION()` returned 13 procedures, 5 views, and 4 enabled triggers (22/22). Reader/writer detail is §12.2. This is UAT evidence, not a production census. A read-only `msdb.dbo.sysjobsteps` query was rejected: `execute_query is disabled`. No job-step rows were returned. X-11 stays **Blocked** on that gap. This collection is not repository-owner approval. Gate 3 is not authorized.
+**UAT module bodies (supplied flamex_uat MCP collection, `2026-11-05T02:55:01.975Z`):** server `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, database `flamex_uat`, SQL Server 2017 Express `14.0.2037.2`. `OBJECT_DEFINITION()` returned 13 procedures, 5 views, and 4 enabled triggers (22/22). Reader/writer detail is §12.2. This is UAT evidence, not a production census. X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. *(SUPERSEDED 2026-11-30 — do not use: prior narration “No job-step rows were returned” after a rejected query is not a row-result outcome.)* This collection is not repository-owner approval. Gate 3 is not authorized.
+
+**Addendum (2026-11-30, Project-store evidence — documentation reconciliation FLM-14; read-only):** Canonical X-11: **BLOCKED — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified.** A rejected query is not a row result set and must not be narrated as “zero rows returned.” Separately, a **partial** `flamex_live` Category Merger verify census was captured (~15:51 Asia/Calcutta) in Project store `docs/x18-flamex-live-census-evidence-report.md` (script `Bill_Software/corporate/business/sql/category_merger_live_verify.sql`). That census is **not** formal X-18 closure (governance X-18 = every ADR-002 §2 and §7 object, including tables empty on UAT; `tbl_StockAdjustments` / `CompanyStore` / `vw_StockReconciliation` UNKNOWN on that login; LIVE VIEW DEFINITION denied). **X-19** (live UAT re-verification of 8 Sep catalog facts) remains **NOT PERFORMED** — definition unchanged; the partial LIVE census does **not** satisfy X-19. Separately, **FLM-10 Option C** (TOOLS 43→12 / WELDING 20→14 + `[RETIRED-FLM-10]` soft-retire keep-rows; 31+3 product remaps; NR untouched) is **COMPLETE** per Project store `docs/flm-10-execution-log.md` / `docs/flm-10-after-state-results.md` — scoped data remap only. **A7 UI smoke was NOT PERFORMED** (residual UI visibility risk for retired rows). Layers: business/plan approval ≠ execution authorization ≠ execution result ≠ post-checks ≠ independent transcript verification. **Gate 2 remains BLOCKED. Gate 3 must not start. Further merges / X-21 / P01–P11 unauthorized.**
 
 Paths below are relative to `Bill_Software/corporate/business/` unless they start with `docs/` or `db/`.
 
@@ -20,7 +22,7 @@ Paths below are relative to `Bill_Software/corporate/business/` unless they star
 |--------|--------|--------|
 | Repository C#, ASPX, ASHX, print pages, in-repo `.sql` | INSPECTED | Text search over `Bill_Software/` and `db/`. `db/*.sql` has no reference to stock, stock adjustments, or either product chain. |
 | Live `flamex_uat` | **NOT ACCESSED** | No database MCP server is loaded in this session. The MCP reader configuration (`Bill_Software/.cursor/mcp.json` / `mcp.local.json`) is not present in this working tree. The catalog generator (`docs/page-catalog/_catalog.py`) needs `UAT_*` credentials that are not available. The application `DbConn` login is not an authorized read-only profiling login and was not used. |
-| Procedure / view / trigger bodies | **UAT BODIES RECORDED; JOB STEPS UNREADABLE** | 2026-10-01 audit: `VIEW DEFINITION` denied for the reader login. Supplied 2026-11-05 `flamex_uat` collection: 22/22 §12 module bodies via `OBJECT_DEFINITION()` (§12.2). The same MCP rejected `execute_query` against `msdb.dbo.sysjobsteps` (`execute_query is disabled`). No job-step rows were returned. Production was not read. |
+| Procedure / view / trigger bodies | **UAT BODIES RECORDED; JOB STEPS UNVERIFIED** | 2026-10-01 audit: `VIEW DEFINITION` denied for the reader login. Supplied 2026-11-05 `flamex_uat` collection: 22/22 §12 module bodies via `OBJECT_DEFINITION()` (§12.2). X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. *(SUPERSEDED 2026-11-30 — do not use: “No job-step rows were returned” after rejection.)* Production was not read. |
 | `flamex_live` | **NOT PROFILED** | X-18 requires a read-only production census of every ADR-002 §2 and §7 object, including tables empty on UAT (governance X-18). The connected MCP is `flamex_uat` only. UAT counts are not production counts. No production value appears in this report. |
 | 8 Sep catalog re-verification (X-19) | **NOT PERFORMED** | Requires live UAT access. Facts marked *(8 Sep catalog)* below are unverified. |
 
@@ -288,13 +290,13 @@ No transaction table references `tbl_Product` by FK *(8 Sep catalog)*. Both tabl
 | `sp_Requisition_CreateDraft`, `sp_RequisitionItem_BulkUpsert`, `sp_GeneratePO_FromReqNo`, `sp_ReleasePO_Final`, `sp_GetReleasedPO_Details` (write / read PR, PO, product rows) | per [`../page-catalog/SHARED_RUNTIME.md`](../page-catalog/SHARED_RUNTIME.md) §5 | UAT body §12.2 |
 | `vw_StockReconciliation`, `vw_CategoryStoreStock_Safe`, `vw_PO_Items_Effective`, `vw_FullDesignation` (2) | none found | UAT body §12.2 |
 | `trg_tbl_NewProduct_Normalize`, `trg_Block_PO_Update`, `trg_Invoice_MarkPC_RealizeRev`, `trg_Quotation_LinkVisit` | fire implicitly on product / PO / invoice / quotation writes | UAT body §12.2; all four enabled |
-| SQL Agent jobs | No job, scheduler, or timer reference in the repository (`msdb`, `sp_add_job`, timers: 0 matches) | 2026-11-05 `flamex_uat` MCP: `execute_query` of `msdb.dbo.sysjobsteps` rejected (`execute_query is disabled`). No job-step rows returned. Absence of job dependencies is not established. |
+| SQL Agent jobs | No job, scheduler, or timer reference in the repository (`msdb`, `sp_add_job`, timers: 0 matches) | 2026-11-05 `flamex_uat` MCP: X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. *(SUPERSEDED 2026-11-30 — do not use: “No job-step rows returned” after rejection.)* Absence of job dependencies is not established. |
 
-The 22 module bodies below are the supplied `flamex_uat` collection. SQL Agent step text was not returned. → X-11 stays **Blocked** for that job gap.
+The 22 module bodies below are the supplied `flamex_uat` collection. X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified.
 
 ### 12.1 Read-only DBA evidence request
 
-Module portion supplied, not re-executed for this edit. Context: `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, `flamex_uat`, SQL Server 2017 Express `14.0.2037.2`, `2026-11-05T02:55:01.975Z`, `OBJECT_DEFINITION()`. Coverage: 13 procedures, 5 views, 4 enabled triggers, 22/22. SQL Agent job-step text was not returned: `execute_query` is disabled. This record is not repository-owner approval.
+Module portion supplied, not re-executed for this edit. Context: `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, `flamex_uat`, SQL Server 2017 Express `14.0.2037.2`, `2026-11-05T02:55:01.975Z`, `OBJECT_DEFINITION()`. Coverage: 13 procedures, 5 views, 4 enabled triggers, 22/22. X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. This record is not repository-owner approval.
 
 ### 12.2 UAT reader/writer classifications (22/22)
 
@@ -343,7 +345,7 @@ Status values: **Resolved** (decision recorded; no residual on this ID), **Valid
 | X-08 | Validated | DATA_REPAIR_REQUIRED | Audit counts; source path of orphan codes not determined | Business owner |
 | X-09 | Validated | DATA_REPAIR_REQUIRED | Audit counts; `app/Delete_invoice.aspx.cs:166-168` deletes header and lines as separate, non-transactional statements (a possible orphan source) | Business owner |
 | X-10 | Validated | APPLICATION_REMEDIATION_REQUIRED | §10.1 client-code-only readers; per-company vendor codes (`New_vendor.aspx.cs:158`) | Repository owner |
-| X-11 | **Blocked** (22/22 UAT module bodies recorded; job steps unreadable) | DEPENDENCY_VALIDATION_REQUIRED | §12.2, supplied `flamex_uat` collection `2026-11-05T02:55:01.975Z`. `msdb.dbo.sysjobsteps` query rejected: `execute_query is disabled`. No rows returned. | DBA (job inventory); repository owner |
+| X-11 | **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified (22/22 UAT module bodies recorded) | DEPENDENCY_VALIDATION_REQUIRED | §12.2, supplied `flamex_uat` collection `2026-11-05T02:55:01.975Z`. Canonical: query rejected/not executed; definitions unverified. *(SUPERSEDED 2026-11-30 — do not use: “No rows returned” after rejection.)* | DBA (job inventory); repository owner |
 | X-12 | **Resolved** | — (decision A1-1) | Residual write-path and pre-invoice issues moved to X-28 | — |
 | X-13 | Validated | APPLICATION_REMEDIATION_REQUIRED; backfill only if production has rows | Writers `hydrent_invoice.aspx.cs:201`, `CreateHydrentQuatation.aspx.cs:144,184` omit `CompanyID`; scope via client (§9) | Repository owner; X-18 |
 | X-14 | **Resolved** (decision A1-2); residual **Blocked** | DATA_REPAIR_REQUIRED (`StoreID`), BACKFILL_RULE_REQUIRED (`CompanyID`), DEPENDENCY_VALIDATION_REQUIRED (writer, `Applied` semantics) | §6 | Business owner; DBA |
@@ -398,9 +400,9 @@ Status values: **Resolved** (decision recorded; no residual on this ID), **Valid
 
 | Exit criterion (governance §2) | Status |
 |--------------------------------|--------|
-| Dependency inventory written | Met for repository objects at `0c5cc72`, `dbo.tbl_CrossTenantDuplication` (§16.6 row 29), and the 22 UAT module bodies (§12.2). Not met for SQL Agent job steps (`execute_query` disabled; no rows returned). |
+| Dependency inventory written | Met for repository objects at `0c5cc72`, `dbo.tbl_CrossTenantDuplication` (§16.6 row 29), and the 22 UAT module bodies (§12.2). Not met for SQL Agent job steps: X-11 **BLOCKED** — query rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. *(SUPERSEDED 2026-11-30 — do not use: “no rows returned” after rejection.)* |
 | Every object in ADR-002 §2 has a reader / writer list | Met for the repository (§2–§11) and for the 22 UAT modules (§12.2). Job readers and writers unknown. |
-| X-11, X-18, X-19, X-20, X-21, X-22 have findings recorded | Recorded. X-11 is partial: module bodies are in; job-step text was rejected. X-18 stays blocked (no `flamex_live` census). X-19 stays blocked. X-20, X-21, and X-22 are unchanged. |
+| X-11, X-18, X-19, X-20, X-21, X-22 have findings recorded | Recorded. X-11 is partial: module bodies are in; X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. Formal X-18 stays blocked (partial LIVE Category Merger census 2026-11-30 in Project store ≠ exit). X-19 stays blocked (NOT PERFORMED). X-20, X-21, and X-22 are unchanged. |
 | Every exception in §4 has an owner | Met (role owners, §13). Names pending. |
 | Impact report approved | **Pending** repository owner. Approval is an explicit statement by that owner, recorded in [`../HANDOFF.md`](../HANDOFF.md). This re-baseline does not grant it. No approver name is recorded. |
 
@@ -408,9 +410,9 @@ Status values: **Resolved** (decision recorded; no residual on this ID), **Valid
 
 ### Remaining Gate 3 blockers
 
-1. X-11 remainder — `msdb.dbo.sysjobsteps` could not be read (`execute_query is disabled`). The 22 §12 module bodies are recorded in §12.2. Do not treat the rejected query as proof that no job touches stock.
+1. X-11 remainder — **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. The 22 §12 module bodies are recorded in §12.2. A rejected query is not proof that no job touches stock and must not be narrated as zero rows returned.
 2. X-19 — live `flamex_uat` re-verification of: `CompanyID` presence and distribution on `tbl_State`, `tbl_City`, `tbl_Vat_Master`, `tbl_Factory`, `tbl_representative`, `tbl_ClientRegAddress`, and every §7.2 child; duplicate reference values across companies; `tbl_StockAdjustments.Applied` distribution; `Stores.StoreId` uniqueness; `tbl_Product` / `tbl_parentProduct` row counts.
-3. X-18 — read-only `flamex_live` census of every object in ADR-002 §2 and §7, including tables empty on UAT. UAT evidence does not satisfy this.
+3. X-18 — formal read-only `flamex_live` census of every object in ADR-002 §2 and §7, including tables empty on UAT, **still open**. UAT evidence does not satisfy this. A partial Category Merger verify census (2026-11-30, Project store) is **not** exit.
 4. Repository-owner approval of this report.
 5. Business decisions: X-23, X-24, X-25 (sale store), X-28 (pre-invoice receipts), X-31. Analyzed in §16; all **Open** — no decision recorded by the repository / project owner. Each closes only when recorded by ADR-002 amendment (governance §3).
 6. Signed data sets / rules before Gate 3 closes each item: X-01, X-02, X-03, X-06, X-07, X-08, X-09, X-14, X-15, X-16, X-17.
@@ -493,7 +495,7 @@ The plural and singular designation tables are different objects ([`../04_Depart
 3. Under TENANT_MASTER, the owning tenant of each existing row (signed set; the referencing logins' `CompanyID` is not admissible).
 4. `tbl_Designation` (singular): retain or retire.
 
-**Decision status:** Open. The two view bodies are now known (§12.2). Retirement still depends on X-18 and a recorded decision. X-11's remaining gap is the unreadable SQL Agent inventory, not these two views.
+**Decision status:** Open. The two view bodies are now known (§12.2). Retirement still depends on formal X-18 and a recorded decision. X-11's remaining gap is unverified SQL Agent job-step definitions (query rejected/not executed; `execute_query` disabled), not these two views.
 
 **Migration / application consequence**
 
@@ -518,7 +520,7 @@ The plural and singular designation tables are different objects ([`../04_Depart
 - Fact: `add_chalan` has no stock writer (§3). With `:1176`, goods invoiced through a Delivery Challan reduce no quantity anywhere.
 - Fact: invoice delete (`app/Delete_invoice.aspx.cs:176-201`) does not reverse the decrement. Invoices carry `status2` `Active` / `Block` (`Add_invoice.aspx.cs:774,1093`); no path reverses on Block.
 - Fact: available stock shown on invoice pages is the master quantity (R-08).
-- Fact (UAT body §12.2): `trg_Invoice_MarkPC_RealizeRev` updates `tbl_SalesVisitReport` and does not write `tbl_stock`. A job that might move stock was not readable (`execute_query` disabled).
+- Fact (UAT body §12.2): `trg_Invoice_MarkPC_RealizeRev` updates `tbl_SalesVisitReport` and does not write `tbl_stock`. SQL Agent job-step definitions that might move stock remain unverified (X-11 **BLOCKED** — query rejected/not executed; `execute_query` disabled).
 - Finding: historical invoices never moved `tbl_stock` through the repository. Whether current `Quantity_Num` reflects sales through an out-of-repo sync is unknown (X-11).
 
 **Architectural conflict**

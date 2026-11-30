@@ -490,6 +490,7 @@ This document establishes the **architecture baseline** but does not authorize a
 - All implementation must follow the approved business-logic baseline as validated through the governance gates (Gate 1 complete, Gate 2 not complete, Gate 3 not authorized).
 - The target branch is `July_to_Sept26_DevNSupport` at the architecture freeze commit `0c5cc72`.
 - Any implementation must first complete the unresolved Gate 2 criteria and gain Gate 3 approval.
+- **Out-of-band note (2026-11-30):** FLM-10 Option C duplicate-category merge (this pair only: TOOLS 43→12 / WELDING 20→14; `[RETIRED-FLM-10]` soft-retire) is COMPLETE per Project-store evidence. That data change does **not** grant Implementation Authorization, close P01–P11, exit Gate 2, or authorize Gate 3 / X-21 / further merges. A7 UI smoke was **NOT PERFORMED**.
 
 ---
 
@@ -498,6 +499,7 @@ This document establishes the **architecture baseline** but does not authorize a
 | Date | Version | Description |
 |------|---------|-------------|
 | 2026-11-07 | v1.0 | Initial baseline reconstruction from approved business-logic decisions and repository evidence. |
+| 2026-11-30 | v1.0 note | FLM-14 governance-safe reconciliation: record FLM-10 Option C this-pair COMPLETE (Project store); Implementation Authorization still NOT GRANTED. |
 
 **File location:** `docs/architecture/FLMX_Inventory_Management_Architecture_v1.0.md`
 **Target branch:** `July_to_Sept26_DevNSupport`

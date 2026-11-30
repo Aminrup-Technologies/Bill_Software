@@ -16,7 +16,7 @@ AminrupERP / Flame-ex (`Bill_Software`) documentation is split so **shared archi
 
 ## Commercial spine (ERP)
 
-``` 
+```
 Quotation (or Client PO) [tbl_Quotation]
   → DPCC [tbl_Chalan] and/or Proforma [tbl_Proforma]
   → Tax invoice [tbl_Invoice]
@@ -51,7 +51,8 @@ Card kiosk: tbl_card_login / tbl_employee (isolated)
 | Product / stock / purchase ownership, live UAT verification (implementation blocked) | [architecture/OWNERSHIP_AUDIT.md](architecture/OWNERSHIP_AUDIT.md) |
 | Multi-tenancy target ownership model (ratified D1–D8, frozen; Amendment A1) | [architecture/ADR-002_MultiTenancy_Ownership_Model.md](architecture/ADR-002_MultiTenancy_Ownership_Model.md) |
 | Multi-tenancy migration gates, exception register, UAT controls, production replay | [architecture/UAT_MIGRATION_GOVERNANCE.md](architecture/UAT_MIGRATION_GOVERNANCE.md) |
-| Multi-tenancy Gate 2 dependency / impact report (**BLOCKED**: 22/22 UAT bodies in §12.2; SQL Agent steps unreadable; X-18 `flamex_live` census not run; approval pending; X-20, X-21, X-22 unchanged; row 29 Open; Gate 3 not authorized) | [architecture/GATE2_DEPENDENCY_IMPACT_REPORT.md](architecture/GATE2_DEPENDENCY_IMPACT_REPORT.md) |
+| Multi-tenancy Gate 2 dependency / impact report (**BLOCKED**: 22/22 UAT bodies in §12.2; X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified; formal X-18 still open — partial LIVE Category Merger census 2026-11-30 in Project store ≠ exit; X-19 not run; approval pending; X-20, X-21, X-22 unchanged; row 29 Open; Gate 3 not authorized) | [architecture/GATE2_DEPENDENCY_IMPACT_REPORT.md](architecture/GATE2_DEPENDENCY_IMPACT_REPORT.md) |
+| FLM-10 Option C category merge (**COMPLETE** this pair only, 2026-11-30; Project-store evidence; A7 UI smoke NOT PERFORMED; further merges / X-21 / Gate 3 / P01–P11 unauthorized) | Project store `docs/flm-10-execution-log.md`, `docs/flm-10-after-state-results.md`, `docs/flm-10-reconciliation-readiness.md`; verify SQL [category_merger_live_verify.sql](../Bill_Software/corporate/business/sql/category_merger_live_verify.sql) |
 | Attendance regularization → `sp_RunAttendanceRulesEngine` (Reg approve only: AdminApprovalDashboard, AdminOverride, QuickAction; Dashboard Pending + zero-row abort; Override/QuickAction Pending + `THROW`; leave and Reg reject excluded; functional UAT PASS; three resilience tests deferred) | [ARCHITECTURE.md](ARCHITECTURE.md) (scheduler row), [HANDOFF.md](HANDOFF.md), [page-catalog/SHARED_RUNTIME.md](page-catalog/SHARED_RUNTIME.md), [page-catalog/UAT_CATALOG.md](page-catalog/UAT_CATALOG.md) (`sp_RunAttendanceRulesEngine`), [page-catalog/DOMAIN_attendance-hr.md](page-catalog/DOMAIN_attendance-hr.md) (three callers and guards; QuickAction page census stays in [DOMAIN_dashboard.md](page-catalog/DOMAIN_dashboard.md)) |
 | Add Proforma company-scoped client join (all three searches join `tbl_Client` on `Client_Id` + `CompanyID`; investigation, build, and Company 1 + Company 2 browser UAT PASS; uncommitted on `feature/add-proforma-ui-refactor`) | [HANDOFF.md](HANDOFF.md) (Current Status), [page-catalog/DOMAIN_proforma.md](page-catalog/DOMAIN_proforma.md) |
 | FLMX RBAC 114-key approved-nav catalog (UAT + LIVE recorded separately; PR merge ≠ DB deploy): UAT 114/114 catalog + RoleId 1 grants, 16 RolePermissions inserts (13+3), Super Admin smoke PASS, FLM013 Unauthorized PASS, CompanyID isolation **CLOSED (reported)**; LIVE PR #115/#116/#114 merges on base, LIVE postflight **PASS** (114 keys/catalog/grants; zero missing/dup keys/grants/mappings; `@@TRANCOUNT` 0; limited aggregate-count concurrent marker only), Super Admin + normal-user smoke user-confirmed, CompanyID isolation **CLOSED (reported)**; **PR #116 standalone seed execution output not independently confirmed** (gap) | [HANDOFF.md](HANDOFF.md) (Current Status), [ARCHITECTURE.md](ARCHITECTURE.md) (AuthZ overview) |
@@ -134,4 +135,4 @@ Card kiosk: tbl_card_login / tbl_employee (isolated)
 ## Invoice lineage (specialist, not page catalogs)
 
 - [invoice_export_data_inventory.md](invoice_export_data_inventory.md)
-- [invoice_insert_data_lineage.md](invoice_insert_data_lineage.md)
+- [invoice_insert_data_lineage.md](invoice_insert_data_lineage.md)
