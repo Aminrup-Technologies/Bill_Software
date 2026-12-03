@@ -5,12 +5,13 @@
 **Normative inputs:** [`ADR-002`](ADR-002_MultiTenancy_Ownership_Model.md) including Amendment A1, [`UAT_MIGRATION_GOVERNANCE.md`](UAT_MIGRATION_GOVERNANCE.md).  
 **Evidence inputs:** this repository; [`OWNERSHIP_AUDIT.md`](OWNERSHIP_AUDIT.md) (live `flamex_uat`, 2026-10-01); [`../page-catalog/UAT_CATALOG.md`](../page-catalog/UAT_CATALOG.md) and [`../page-catalog/SHARED_SCHEMA.md`](../page-catalog/SHARED_SCHEMA.md) (8 Sep 2026 snapshot); [`../page-catalog/SHARED_RUNTIME.md`](../page-catalog/SHARED_RUNTIME.md).
 
-**Result:** Repository-side inventory includes `dbo.tbl_CrossTenantDuplication` (§16.6 row 29). The supplied 2026-11-05 UAT collection recorded 22/22 module bodies (§12.2). Database-side inventory is still incomplete: X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified; production was not profiled. **Gate 2 exit criteria are not met.** Gate 3 must not start. See §15.
-**Addendum (2026-10-01, `0c5cc72`, read-only):** §16 records decision analysis for business / design blockers X-23, X-24, X-25, X-28, X-31. No decision has been recorded by the repository / project owner; all five stay **Open**. X-11, X-18, X-19 stay **Blocked**.  
+**Result:** Repository-side inventory includes `dbo.tbl_CrossTenantDuplication` (§16.6 row 29). The supplied 2026-11-05 UAT collection recorded 22/22 module bodies (§12.2). The 2026-11-05 `flamex_uat` MCP job-step query was rejected (`execute_query` is disabled) — historical UAT-era fact. **X-11** SQL Agent inventory is now **CLOSED — EVIDENCE CAPTURED** (2026-12-01 complete unfiltered LIVE inventory; capture ≠ successful job execution; do not infer a maintenance job writes FLMX business data). Production ADR-002 §2 census (X-18) was not profiled. **Gate 2 exit criteria are not met.** Gate 3 must not start. See §15.
+**Addendum (2026-10-01, `0c5cc72`, read-only):** §16 records decision analysis for business / design blockers X-23, X-24, X-25, X-28, X-31. No decision has been recorded by the repository / project owner; all five stay **Open**. X-18 and X-19 stay **Blocked** / **OPEN** as applicable. X-11 inventory status updated 2026-12-01 (below).
 **Re-baseline (2026-11-05, HEAD `4918b977`, read-only):** §7.3 and §16.6 row 29 add `dbo.tbl_CrossTenantDuplication` from `282cfce`. Classification is **Open**. This note is not repository-owner approval.  
-**UAT module bodies (supplied flamex_uat MCP collection, `2026-11-05T02:55:01.975Z`):** server `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, database `flamex_uat`, SQL Server 2017 Express `14.0.2037.2`. `OBJECT_DEFINITION()` returned 13 procedures, 5 views, and 4 enabled triggers (22/22). Reader/writer detail is §12.2. This is UAT evidence, not a production census. X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. *(SUPERSEDED 2026-11-30 — do not use: prior narration “No job-step rows were returned” after a rejected query is not a row-result outcome.)* This collection is not repository-owner approval. Gate 3 is not authorized.
-
-**Addendum (2026-11-30, Project-store evidence — documentation reconciliation FLM-14; read-only):** Canonical X-11: **BLOCKED — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified.** A rejected query is not a row result set and must not be narrated as “zero rows returned.” Separately, a **partial** `flamex_live` Category Merger verify census was captured (~15:51 Asia/Calcutta) in Project store `docs/x18-flamex-live-census-evidence-report.md` (script `Bill_Software/corporate/business/sql/category_merger_live_verify.sql`). That census is **not** formal X-18 closure (governance X-18 = every ADR-002 §2 and §7 object, including tables empty on UAT; `tbl_StockAdjustments` / `CompanyStore` / `vw_StockReconciliation` UNKNOWN on that login; LIVE VIEW DEFINITION denied). **X-19** (live UAT re-verification of 8 Sep catalog facts) remains **NOT PERFORMED** — definition unchanged; the partial LIVE census does **not** satisfy X-19. Separately, **FLM-10 Option C** (TOOLS 43→12 / WELDING 20→14 + `[RETIRED-FLM-10]` soft-retire keep-rows; 31+3 product remaps; NR untouched) is **COMPLETE** per Project store `docs/flm-10-execution-log.md` / `docs/flm-10-after-state-results.md` — scoped data remap only. **A7 UI smoke was NOT PERFORMED** (residual UI visibility risk for retired rows). Layers: business/plan approval ≠ execution authorization ≠ execution result ≠ post-checks ≠ independent transcript verification. **Gate 2 remains BLOCKED. Gate 3 must not start. Further merges / X-21 / P01–P11 unauthorized.**
+**UAT module bodies (supplied flamex_uat MCP collection, `2026-11-05T02:55:01.975Z`):** server `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, database `flamex_uat`, SQL Server 2017 Express `14.0.2037.2`. `OBJECT_DEFINITION()` returned 13 procedures, 5 views, and 4 enabled triggers (22/22). Reader/writer detail is §12.2. This is UAT evidence, not a production census. A read-only `msdb.dbo.sysjobsteps` query was rejected: `execute_query is disabled`. *(SUPERSEDED 2026-11-30 — do not use: prior narration “No job-step rows were returned” after a rejected query is not a row-result outcome.)* That UAT-era job-inventory gap is no longer an open X-11 blocker (see X-11 line). This collection is not repository-owner approval. Gate 3 is not authorized.
+**X-11 CLOSED — EVIDENCE CAPTURED (2026-12-01, Asia/Calcutta):** complete unfiltered LIVE SQL Agent inventory captured. Qualification: inventory capture does **not** establish successful job execution and does **not** authorize inferring that any maintenance job writes FLMX business data. Does **not** close X-18, approve this Gate 2 report, or authorize Gate 3. Also recorded in [`../HANDOFF.md`](../HANDOFF.md).
+**X-18 Option A (2026-12-01, Asia/Calcutta — user explicit approval):** ADR-002 §2 is the sole governing source for ADR-derived X-18 object requirements. ADR-002 has numbered §§1–5 only; every prior “ADR-002 §7” citation is invalid. Gate 2 §7, governance §7, and FLMX §7 are not substitutes. This decision records citation scope only. It does **not** authorize X-18 LIVE census collection, close X-18, approve this Gate 2 report, or authorize Gate 3. X-18 stays **Blocked** / **NOT VERIFIED**; Gate 2 stays **BLOCKED**; Gate 3 stays **NOT AUTHORIZED**. Also recorded in [`../HANDOFF.md`](../HANDOFF.md).
+**Addendum (2026-11-30, Project-store evidence — documentation reconciliation FLM-14; read-only):** Historical UAT-era X-11 note (query rejected/not executed; `execute_query` disabled) is retained as history only and is superseded by the 2026-12-01 LIVE inventory capture above. A rejected query is not a row result set and must not be narrated as “zero rows returned.” Separately, a **partial** `flamex_live` Category Merger verify census was captured (~15:51 Asia/Calcutta) in Project store `docs/x18-flamex-live-census-evidence-report.md` (script `Bill_Software/corporate/business/sql/category_merger_live_verify.sql`). That census is **not** formal X-18 closure (Option A: ADR-002 §2 only; `tbl_StockAdjustments` / `CompanyStore` / `vw_StockReconciliation` UNKNOWN on that login / supplemental; LIVE VIEW DEFINITION denied). **X-19** (live UAT re-verification of 8 Sep catalog facts) remains **NOT PERFORMED** — definition unchanged; the partial LIVE census does **not** satisfy X-19. Separately, **FLM-10 Option C** (TOOLS 43→12 / WELDING 20→14 + `[RETIRED-FLM-10]` soft-retire keep-rows; 31+3 product remaps; NR untouched) is **COMPLETE** per Project store `docs/flm-10-execution-log.md` / `docs/flm-10-after-state-results.md` — scoped data remap only. **A7 UI smoke was NOT PERFORMED** (residual UI visibility risk for retired rows). Layers: business/plan approval ≠ execution authorization ≠ execution result ≠ post-checks ≠ independent transcript verification. **Gate 2 remains BLOCKED. Gate 3 must not start. Further merges / X-21 / P01–P11 unauthorized.**
 
 Paths below are relative to `Bill_Software/corporate/business/` unless they start with `docs/` or `db/`.
 
@@ -22,8 +23,8 @@ Paths below are relative to `Bill_Software/corporate/business/` unless they star
 |--------|--------|--------|
 | Repository C#, ASPX, ASHX, print pages, in-repo `.sql` | INSPECTED | Text search over `Bill_Software/` and `db/`. `db/*.sql` has no reference to stock, stock adjustments, or either product chain. |
 | Live `flamex_uat` | **NOT ACCESSED** | No database MCP server is loaded in this session. The MCP reader configuration (`Bill_Software/.cursor/mcp.json` / `mcp.local.json`) is not present in this working tree. The catalog generator (`docs/page-catalog/_catalog.py`) needs `UAT_*` credentials that are not available. The application `DbConn` login is not an authorized read-only profiling login and was not used. |
-| Procedure / view / trigger bodies | **UAT BODIES RECORDED; JOB STEPS UNVERIFIED** | 2026-10-01 audit: `VIEW DEFINITION` denied for the reader login. Supplied 2026-11-05 `flamex_uat` collection: 22/22 §12 module bodies via `OBJECT_DEFINITION()` (§12.2). X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. *(SUPERSEDED 2026-11-30 — do not use: “No job-step rows were returned” after rejection.)* Production was not read. |
-| `flamex_live` | **NOT PROFILED** | X-18 requires a read-only production census of every ADR-002 §2 and §7 object, including tables empty on UAT (governance X-18). The connected MCP is `flamex_uat` only. UAT counts are not production counts. No production value appears in this report. |
+| Procedure / view / trigger bodies | **UAT BODIES RECORDED; LIVE SQL AGENT INVENTORY CAPTURED (X-11)** | 2026-10-01 audit: `VIEW DEFINITION` denied for the reader login. Supplied 2026-11-05 `flamex_uat` collection: 22/22 §12 module bodies via `OBJECT_DEFINITION()` (§12.2). That UAT MCP rejected `execute_query` against `msdb.dbo.sysjobsteps` (`execute_query is disabled`) — historical. *(SUPERSEDED 2026-11-30 — do not use: “No job-step rows were returned” after rejection.)* **X-11 CLOSED — EVIDENCE CAPTURED** (2026-12-01 complete unfiltered LIVE SQL Agent inventory). Inventory ≠ successful job execution; do not infer maintenance-job writes of FLMX business data. |
+| `flamex_live` | **NOT PROFILED (X-18)** | X-18 requires a read-only production census of every ADR-002 §2 object, including tables empty on UAT (governance X-18; Option A 2026-12-01). Prior text that said “ADR-002 §2 and §7” was an invalid citation (ADR-002 has no §7). Partial Category Merger verify census 2026-11-30 (Project store) is **not** formal X-18 exit. X-11 LIVE SQL Agent inventory capture does **not** satisfy X-18. UAT counts are not production counts. No ADR-002 §2 production census value appears in this report. |
 | 8 Sep catalog re-verification (X-19) | **NOT PERFORMED** | Requires live UAT access. Facts marked *(8 Sep catalog)* below are unverified. |
 
 ---
@@ -116,9 +117,9 @@ Authority (ADR-002 S1, S2, Amendment A1-3): `tbl_stock.Quantity_Num` is the only
 | M-05 `ImportProducts` | **no** | yes | — | Same, plus store and identity. |
 | M-06 `newproduct_master` | **no** (default 0) | yes | — | Same, plus selected store. |
 | R-02 `Service_stock` | — | — | `Quantity` | Read `Quantity_Num`. |
-| Out-of-repo modules (M-07, R-01, R-07) | unknown | unknown | unknown | BLOCKED (X-11). |
+| Out-of-repo modules (M-07, R-01, R-07) | unknown | unknown | unknown | X-11 inventory **CLOSED — EVIDENCE CAPTURED** (2026-12-01); do not infer FLMX business-data writes from inventory alone. |
 
-Factual conflict, not resolved here: five writer paths change `Quantity` without `Quantity_Num`. For rows they touched, `Quantity_Num` may be the stale value. The audit found only 5 divergent rows, which suggests either low use of those paths or an out-of-repo sync (trigger, procedure, or the one-off fixes recorded in `tbl_stock_fix_audit`); which one is NOT_VERIFIABLE until X-11 closes. A1-3 fixes which column is authoritative. It does not attest that the current `Quantity_Num` value is physically correct for those rows. → X-16 (residual), X-27.
+Factual conflict, not resolved here: five writer paths change `Quantity` without `Quantity_Num`. For rows they touched, `Quantity_Num` may be the stale value. The audit found only 5 divergent rows, which suggests either low use of those paths or an out-of-repo sync (trigger, procedure, or the one-off fixes recorded in `tbl_stock_fix_audit`). X-11 SQL Agent inventory is **CLOSED — EVIDENCE CAPTURED** (2026-12-01); inventory capture does not prove successful job execution or FLMX business-data writes, so which mechanism keeps `Quantity_Num` current remains NOT_VERIFIABLE from inventory alone. A1-3 fixes which column is authoritative. It does not attest that the current `Quantity_Num` value is physically correct for those rows. → X-16 (residual), X-27.
 
 ### 5.2 `tbl_NewProduct` (not stock)
 
@@ -277,7 +278,7 @@ All paths above are under `app/`. State and City are tenant-partitioned on maste
 | `app/Purches_new_vendor.aspx.cs:120,148` | Read `tbl_Product` (concatenated) to build purchase lines |
 | Commented only | `app/Edit_quatation.aspx.cs:696,913`; `app/Service_update.aspx.cs:54`; `app/product_master.aspx.cs:68` |
 | FK | `FK_tbl_Product_tbl_parentProduct` (declared) |
-| Out-of-repo | Unknown (X-11) |
+| Out-of-repo | Inventory captured (X-11 CLOSED — EVIDENCE CAPTURED, 2026-12-01); FLMX business-data writes not inferred |
 
 No transaction table references `tbl_Product` by FK *(8 Sep catalog)*. Both tables are empty on UAT (audit); production counts unknown (X-18). `tbl_HydrantProduct` is a separate hydrant master (`app/HydrantProduct.aspx.cs`, read by `app/CreateHydrentQuatation.aspx.cs`), not part of either product chain. → X-22, X-23.
 
@@ -290,13 +291,13 @@ No transaction table references `tbl_Product` by FK *(8 Sep catalog)*. Both tabl
 | `sp_Requisition_CreateDraft`, `sp_RequisitionItem_BulkUpsert`, `sp_GeneratePO_FromReqNo`, `sp_ReleasePO_Final`, `sp_GetReleasedPO_Details` (write / read PR, PO, product rows) | per [`../page-catalog/SHARED_RUNTIME.md`](../page-catalog/SHARED_RUNTIME.md) §5 | UAT body §12.2 |
 | `vw_StockReconciliation`, `vw_CategoryStoreStock_Safe`, `vw_PO_Items_Effective`, `vw_FullDesignation` (2) | none found | UAT body §12.2 |
 | `trg_tbl_NewProduct_Normalize`, `trg_Block_PO_Update`, `trg_Invoice_MarkPC_RealizeRev`, `trg_Quotation_LinkVisit` | fire implicitly on product / PO / invoice / quotation writes | UAT body §12.2; all four enabled |
-| SQL Agent jobs | No job, scheduler, or timer reference in the repository (`msdb`, `sp_add_job`, timers: 0 matches) | 2026-11-05 `flamex_uat` MCP: X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. *(SUPERSEDED 2026-11-30 — do not use: “No job-step rows returned” after rejection.)* Absence of job dependencies is not established. |
+| SQL Agent jobs | No job, scheduler, or timer reference in the repository (`msdb`, `sp_add_job`, timers: 0 matches) | 2026-11-05 `flamex_uat` MCP: `sysjobsteps` rejected (`execute_query is disabled`) — historical. *(SUPERSEDED 2026-11-30 — do not use: “No job-step rows returned” after rejection.)* **X-11 CLOSED — EVIDENCE CAPTURED** (2026-12-01 complete unfiltered LIVE SQL Agent inventory). Capture ≠ successful execution; do not infer FLMX business-data writes by a maintenance job. |
 
-The 22 module bodies below are the supplied `flamex_uat` collection. X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified.
+The 22 module bodies below are the supplied `flamex_uat` collection. The 2026-11-05 UAT MCP did not return SQL Agent step text; that inventory gap is closed by the 2026-12-01 LIVE capture (X-11), not by re-running the UAT MCP.
 
 ### 12.1 Read-only DBA evidence request
 
-Module portion supplied, not re-executed for this edit. Context: `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, `flamex_uat`, SQL Server 2017 Express `14.0.2037.2`, `2026-11-05T02:55:01.975Z`, `OBJECT_DEFINITION()`. Coverage: 13 procedures, 5 views, 4 enabled triggers, 22/22. X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. This record is not repository-owner approval.
+Module portion supplied, not re-executed for this edit. Context: `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, `flamex_uat`, SQL Server 2017 Express `14.0.2037.2`, `2026-11-05T02:55:01.975Z`, `OBJECT_DEFINITION()`. Coverage: 13 procedures, 5 views, 4 enabled triggers, 22/22. SQL Agent job-step text was not returned in **that UAT MCP run** (`execute_query` disabled). X-11 inventory status: **CLOSED — EVIDENCE CAPTURED** (2026-12-01 LIVE). This record is not repository-owner approval.
 
 ### 12.2 UAT reader/writer classifications (22/22)
 
@@ -345,17 +346,17 @@ Status values: **Resolved** (decision recorded; no residual on this ID), **Valid
 | X-08 | Validated | DATA_REPAIR_REQUIRED | Audit counts; source path of orphan codes not determined | Business owner |
 | X-09 | Validated | DATA_REPAIR_REQUIRED | Audit counts; `app/Delete_invoice.aspx.cs:166-168` deletes header and lines as separate, non-transactional statements (a possible orphan source) | Business owner |
 | X-10 | Validated | APPLICATION_REMEDIATION_REQUIRED | §10.1 client-code-only readers; per-company vendor codes (`New_vendor.aspx.cs:158`) | Repository owner |
-| X-11 | **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified (22/22 UAT module bodies recorded) | DEPENDENCY_VALIDATION_REQUIRED | §12.2, supplied `flamex_uat` collection `2026-11-05T02:55:01.975Z`. Canonical: query rejected/not executed; definitions unverified. *(SUPERSEDED 2026-11-30 — do not use: “No rows returned” after rejection.)* | DBA (job inventory); repository owner |
+| X-11 | **CLOSED — EVIDENCE CAPTURED** (2026-12-01) | DEPENDENCY_VALIDATION_REQUIRED (inventory satisfied; execution not proven) | 22/22 UAT module bodies §12.2 (`2026-11-05T02:55:01.975Z`). UAT MCP `sysjobsteps` rejection is historical *(SUPERSEDED 2026-11-30 — do not use: “No rows returned” after rejection.)*. Complete unfiltered LIVE SQL Agent inventory captured 2026-12-01. Capture ≠ successful job execution; do not infer FLMX business-data writes by a maintenance job. | DBA (job inventory); repository owner |
 | X-12 | **Resolved** | — (decision A1-1) | Residual write-path and pre-invoice issues moved to X-28 | — |
 | X-13 | Validated | APPLICATION_REMEDIATION_REQUIRED; backfill only if production has rows | Writers `hydrent_invoice.aspx.cs:201`, `CreateHydrentQuatation.aspx.cs:144,184` omit `CompanyID`; scope via client (§9) | Repository owner; X-18 |
 | X-14 | **Resolved** (decision A1-2); residual **Blocked** | DATA_REPAIR_REQUIRED (`StoreID`), BACKFILL_RULE_REQUIRED (`CompanyID`), DEPENDENCY_VALIDATION_REQUIRED (writer, `Applied` semantics) | §6 | Business owner; DBA |
 | X-15 | Validated | DATA_REPAIR_REQUIRED | Audit counts | Business owner |
 | X-16 | **Resolved** (decision A1-3); residual Validated | DATA_REPAIR_REQUIRED for the 5 rows (attest or accept `Quantity_Num`) + APPLICATION_REMEDIATION_REQUIRED under X-27 | §5.1 conflict | Business owner; repository owner |
 | X-17 | Validated | DATA_REPAIR_REQUIRED | Writers store UI or hard-coded store names (M-01, M-02, M-06) | Business owner |
-| X-18 | **Blocked** | DEPENDENCY_VALIDATION_REQUIRED | Governance X-18: read-only `flamex_live` census of every ADR-002 §2 and §7 object, including tables empty on UAT. The connected MCP is `flamex_uat` only. No production rows were read. | DBA; repository owner |
+| X-18 | **Blocked** | DEPENDENCY_VALIDATION_REQUIRED | Governance X-18: read-only `flamex_live` census of every ADR-002 §2 object, including tables empty on UAT (Option A 2026-12-01; “ADR-002 §7” citations invalid). The MCP connection available during the earlier census work was `flamex_uat` only. No production rows were read. | DBA; repository owner |
 | X-19 | **Blocked** | DEPENDENCY_VALIDATION_REQUIRED | §1; live UAT not accessible in this run | DBA / MCP reader; repository owner |
 | X-20 | Validated (repository); live **Blocked** | APPLICATION_REMEDIATION_REQUIRED + DEPENDENCY_VALIDATION_REQUIRED (distribution, X-19) | §10.2 | Repository owner; DBA |
-| X-21 | Validated (repository); definitions **Blocked** | APPLICATION_REMEDIATION_REQUIRED + DEPENDENCY_VALIDATION_REQUIRED (X-11) | §2.1, §2.2 | Repository owner; DBA |
+| X-21 | Validated (repository); definitions **Blocked** | APPLICATION_REMEDIATION_REQUIRED + DEPENDENCY_VALIDATION_REQUIRED (evaluate vs X-11 LIVE inventory; capture ≠ execution / FLMX business write) | §2.1, §2.2 | Repository owner; DBA |
 | X-22 | Validated (repository); definitions and production **Blocked** | DEPENDENCY_VALIDATION_REQUIRED | §11 | Repository owner; DBA |
 | X-23 | Validated; decision **Open** | BUSINESS_DECISION_REQUIRED | §11; separate hydrant master, no stock path. Decision record §16.2 | Business owner |
 | X-24 | Validated; decision **Open** | BUSINESS_DECISION_REQUIRED | Readers `AddUser.aspx.cs`, `ViewUser.aspx.cs`, `home.aspx.cs`. Decision record §16.3 | Business owner |
@@ -376,7 +377,7 @@ Status values: **Resolved** (decision recorded; no residual on this ID), **Valid
 
 **Ordering**
 
-1. Close X-11, X-18, X-19 first. Gate 3 cannot size repairs or confirm absence of out-of-repo writers without them.
+1. X-11 inventory is **CLOSED — EVIDENCE CAPTURED** (2026-12-01). Still close X-18 and X-19 before Gate 3 sizes repairs. Inventory capture does not prove job execution or FLMX business-data writes.
 2. Store key (X-30): decide the single `StoreID`, prove uniqueness, add a unique constraint on it in `Stores` before any FK from stock or adjustments.
 3. Product identity: repair orphan product ids (X-02, X-08, X-15) before FKs from `tbl_stock.Product_id`, `tbl_purches_details.Product_id`, `tbl_StockAdjustments.ProductID` to `tbl_NewProduct.ProductID`. Those columns are `varchar(50|100)`; the target key is `nvarchar(250)`, so a type change precedes the FK. (`tbl_RequisitionNew.ProductId` already has this FK.)
 4. Stock repair (X-01, X-03, X-16, X-17) before the INV-K1 unique key on (`Product_id`, `ShippedToStoreId`) and before making the store column NOT NULL. Replace non-unique `IX_stock_ProductId (Product_id, ShippedToStoreName, Quantity)`.
@@ -393,16 +394,16 @@ Status values: **Resolved** (decision recorded; no residual on this ID), **Valid
 
 - After the INV-K1 unique key exists, M-01 and M-02 INSERT branches can fail on duplicates; their Gate 7 change must ship with the schema change. Production deploys the database replay and the adapted build together (governance §8).
 - Between Gate 5 and Gate 7 on UAT, `Add_invoice`, `Manual_Invoice`, purchase, and product pages may fail. Expected on UAT only.
-- Out-of-repo procedures, triggers, and jobs that write stock or master quantity (M-07, Q-09) must be changed or disabled in the same package; until X-11 closes, they are an unbounded rollback risk.
+- Out-of-repo procedures, triggers, and jobs that write stock or master quantity (M-07, Q-09) must be changed or disabled in the same package. X-11 inventory is captured; residual writer risk is evaluated from that inventory without treating capture as successful execution or as proof a maintenance job writes FLMX business data.
 - UAT rollback is checkpoint restore (governance §6); no partial patching.
 
 ## 15. Gate 2 exit status
 
 | Exit criterion (governance §2) | Status |
 |--------------------------------|--------|
-| Dependency inventory written | Met for repository objects at `0c5cc72`, `dbo.tbl_CrossTenantDuplication` (§16.6 row 29), and the 22 UAT module bodies (§12.2). Not met for SQL Agent job steps: X-11 **BLOCKED** — query rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. *(SUPERSEDED 2026-11-30 — do not use: “no rows returned” after rejection.)* |
-| Every object in ADR-002 §2 has a reader / writer list | Met for the repository (§2–§11) and for the 22 UAT modules (§12.2). Job readers and writers unknown. |
-| X-11, X-18, X-19, X-20, X-21, X-22 have findings recorded | Recorded. X-11 is partial: module bodies are in; X-11 **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. Formal X-18 stays blocked (partial LIVE Category Merger census 2026-11-30 in Project store ≠ exit). X-19 stays blocked (NOT PERFORMED). X-20, X-21, and X-22 are unchanged. |
+| Dependency inventory written | Met for repository objects at `0c5cc72`, `dbo.tbl_CrossTenantDuplication` (§16.6 row 29), the 22 UAT module bodies (§12.2), and LIVE SQL Agent inventory (X-11 CLOSED — EVIDENCE CAPTURED, 2026-12-01). Capture ≠ successful job execution. |
+| Every object in ADR-002 §2 has a reader / writer list | Met for the repository (§2–§11) and for the 22 UAT modules (§12.2). LIVE SQL Agent inventory captured; do not infer FLMX business-data writes from inventory alone. |
+| X-11, X-18, X-19, X-20, X-21, X-22 have findings recorded | Recorded. **X-11 CLOSED — EVIDENCE CAPTURED** (2026-12-01 LIVE SQL Agent inventory). X-18 stays blocked / **NOT VERIFIED** (no ADR-002 §2 `flamex_live` census; partial LIVE Category Merger census 2026-11-30 in Project store ≠ exit). X-19 stays **OPEN** (NOT PERFORMED). X-20, X-21, and X-22 are unchanged. |
 | Every exception in §4 has an owner | Met (role owners, §13). Names pending. |
 | Impact report approved | **Pending** repository owner. Approval is an explicit statement by that owner, recorded in [`../HANDOFF.md`](../HANDOFF.md). This re-baseline does not grant it. No approver name is recorded. |
 
@@ -410,16 +411,16 @@ Status values: **Resolved** (decision recorded; no residual on this ID), **Valid
 
 ### Remaining Gate 3 blockers
 
-1. X-11 remainder — **BLOCKED** — SQL Agent job-step query was rejected/not executed (`execute_query` disabled); job-step definitions remain unverified. The 22 §12 module bodies are recorded in §12.2. A rejected query is not proof that no job touches stock and must not be narrated as zero rows returned.
-2. X-19 — live `flamex_uat` re-verification of: `CompanyID` presence and distribution on `tbl_State`, `tbl_City`, `tbl_Vat_Master`, `tbl_Factory`, `tbl_representative`, `tbl_ClientRegAddress`, and every §7.2 child; duplicate reference values across companies; `tbl_StockAdjustments.Applied` distribution; `Stores.StoreId` uniqueness; `tbl_Product` / `tbl_parentProduct` row counts.
-3. X-18 — formal read-only `flamex_live` census of every object in ADR-002 §2 and §7, including tables empty on UAT, **still open**. UAT evidence does not satisfy this. A partial Category Merger verify census (2026-11-30, Project store) is **not** exit.
+1. ~~X-11 remainder~~ — **CLOSED — EVIDENCE CAPTURED** (2026-12-01 complete unfiltered LIVE SQL Agent inventory). Historical UAT MCP `sysjobsteps` rejection retained as history only. Inventory ≠ successful job execution; do not infer FLMX business-data writes by a maintenance job.
+2. X-19 — live `flamex_uat` re-verification of: `CompanyID` presence and distribution on `tbl_State`, `tbl_City`, `tbl_Vat_Master`, `tbl_Factory`, `tbl_representative`, `tbl_ClientRegAddress`, and every §7.2 child; duplicate reference values across companies; `tbl_StockAdjustments.Applied` distribution; `Stores.StoreId` uniqueness; `tbl_Product` / `tbl_parentProduct` row counts. Status: **OPEN**.
+3. X-18 — read-only `flamex_live` census of every object in ADR-002 §2, including tables empty on UAT (Option A 2026-12-01). UAT evidence and X-11 SQL Agent inventory do not satisfy this. A partial Category Merger verify census (2026-11-30, Project store) is **not** exit. LIVE census collection is not authorized. Status: **NOT VERIFIED**.
 4. Repository-owner approval of this report.
 5. Business decisions: X-23, X-24, X-25 (sale store), X-28 (pre-invoice receipts), X-31. Analyzed in §16; all **Open** — no decision recorded by the repository / project owner. Each closes only when recorded by ADR-002 amendment (governance §3).
 6. Signed data sets / rules before Gate 3 closes each item: X-01, X-02, X-03, X-06, X-07, X-08, X-09, X-14, X-15, X-16, X-17.
 
 ## 16. Business / design blocker decision records (X-23, X-24, X-25, X-28, X-31)
 
-Added 2026-10-01 at the same commit, read-only. Inputs: the evidence already cited in §2–§13, re-read at the cited lines. No live database access was available, so no live fact below is new; X-11, X-18, X-19 stay **Blocked**. *(audit)* = [`OWNERSHIP_AUDIT.md`](OWNERSHIP_AUDIT.md); *(8 Sep catalog)* = unverified snapshot (X-19).
+Added 2026-10-01 at the same commit, read-only. Inputs: the evidence already cited in §2–§13, re-read at the cited lines. No live database access was available for that addendum, so no live fact below is new from that run. Status update 2026-12-01: **X-11 CLOSED — EVIDENCE CAPTURED**; X-18 stays **Blocked** / **NOT VERIFIED**; X-19 stays **OPEN**. *(audit)* = [`OWNERSHIP_AUDIT.md`](OWNERSHIP_AUDIT.md); *(8 Sep catalog)* = unverified snapshot (X-19).
 
 Labels inside each record: **Fact** (repository or audit observation), **Finding** (what facts imply against ADR-002), **Decision required** (not yet made), **Dependency** (blocked input).
 
@@ -495,14 +496,14 @@ The plural and singular designation tables are different objects ([`../04_Depart
 3. Under TENANT_MASTER, the owning tenant of each existing row (signed set; the referencing logins' `CompanyID` is not admissible).
 4. `tbl_Designation` (singular): retain or retire.
 
-**Decision status:** Open. The two view bodies are now known (§12.2). Retirement still depends on formal X-18 and a recorded decision. X-11's remaining gap is unverified SQL Agent job-step definitions (query rejected/not executed; `execute_query` disabled), not these two views.
+**Decision status:** Open. The two view bodies are now known (§12.2). Retirement still depends on X-18 and a recorded decision. X-11 SQL Agent inventory is **CLOSED — EVIDENCE CAPTURED** (2026-12-01); that closure does not decide designation class.
 
 **Migration / application consequence**
 
 - GLOBAL_REFERENCE: tenant column retired under governance §7 rule 4; Gate 7 removes the `CompanyID` predicate at `AddUser.aspx.cs:42,51`, `ViewUser.aspx.cs:562,580`.
 - TENANT_MASTER: signed per-row set, then `CompanyID NOT NULL` + FK; display joins add `CompanyID`; Gate 3 defines a login-vs-list tenant check (analogous to INV-M2).
 - Until decided, the selectors stay empty (current behavior).
-- `tbl_Designation`: retirement only through a gate like governance §7, after X-11.
+- `tbl_Designation`: retirement only through a gate like governance §7, after residual out-of-repo writer evaluation against the X-11 LIVE inventory (capture ≠ FLMX business write).
 
 ### 16.4 X-25 — Invoice stock handling
 
@@ -520,8 +521,8 @@ The plural and singular designation tables are different objects ([`../04_Depart
 - Fact: `add_chalan` has no stock writer (§3). With `:1176`, goods invoiced through a Delivery Challan reduce no quantity anywhere.
 - Fact: invoice delete (`app/Delete_invoice.aspx.cs:176-201`) does not reverse the decrement. Invoices carry `status2` `Active` / `Block` (`Add_invoice.aspx.cs:774,1093`); no path reverses on Block.
 - Fact: available stock shown on invoice pages is the master quantity (R-08).
-- Fact (UAT body §12.2): `trg_Invoice_MarkPC_RealizeRev` updates `tbl_SalesVisitReport` and does not write `tbl_stock`. SQL Agent job-step definitions that might move stock remain unverified (X-11 **BLOCKED** — query rejected/not executed; `execute_query` disabled).
-- Finding: historical invoices never moved `tbl_stock` through the repository. Whether current `Quantity_Num` reflects sales through an out-of-repo sync is unknown (X-11).
+- Fact (UAT body §12.2): `trg_Invoice_MarkPC_RealizeRev` updates `tbl_SalesVisitReport` and does not write `tbl_stock`. The 2026-11-05 UAT MCP could not return SQL Agent step text (`execute_query` disabled); that is a historical UAT limitation. The complete unfiltered LIVE SQL Agent inventory captured on 2026-12-01 closed X-11. Its capture does not establish successful job execution or prove that any maintenance job writes FLMX business data.
+- Finding: historical invoices never moved `tbl_stock` through the repository. Whether current `Quantity_Num` reflects sales through an out-of-repo sync remains unknown from repository evidence; X-11 inventory capture (2026-12-01) does not by itself prove that sync or FLMX business-data writes.
 
 **Architectural conflict**
 
