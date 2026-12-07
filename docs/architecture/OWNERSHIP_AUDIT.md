@@ -127,7 +127,7 @@ Columns include nullable `Product_id` varchar(50), nullable `Product_name` varch
 | Stock product id not in `tbl_NewProduct.ProductID` | 56 rows, 56 distinct ids | CONFIRMED_BY_DB |
 | Master products with no stock id | 0 of 1441 | CONFIRMED_BY_DB |
 
-`tbl_StockAdjustments` has `ProductID` varchar(50) and no store column and no `CompanyID`. 126 rows, 0 blank `ProductID`, 108 match `tbl_NewProduct.ProductID`, 18 do not. A product-only stock-adjustment table exists. Status: CONFIRMED_BY_DB. Whether adjustments should be per store is BUSINESS_DECISION_REQUIRED.
+`tbl_StockAdjustments` has `ProductID` varchar(50) and no store column and no `CompanyID`. 126 rows, 0 blank `ProductID`, 108 match `tbl_NewProduct.ProductID`, 18 do not. A product-only stock-adjustment table exists. Status: CONFIRMED_BY_DB. Whether adjustments should be per store is BUSINESS_DECISION_REQUIRED. **LIVE (2026-12-03, separate from this UAT audit):** X-18 on `flamex_live` recorded the object **ABSENT** (matching object count 0; no stored-module / `sys.sql_expression_dependencies` refs). Explicit user approval 2026-12-03: LIVE absence **CLOSED — ACCEPTED ABSENCE**; no creation or remediation authorized. Residual: metadata searches do not rule out dynamic SQL, external application references, encrypted modules, or dependencies outside the database. UAT 126-row facts above are unchanged. See Gate 2 report / HANDOFF.
 
 ## Reconciliation of master quantity and stock
 
@@ -204,7 +204,7 @@ Schema evidence that does not depend on those bodies: stock is not uniquely keye
 | Object | What the database shows | What is not decided | Status |
 |--------|-------------------------|---------------------|--------|
 | `tbl_HydrantProduct` | Exists. PK `Id`. Nullable `Product_code`, `Product_Name`, `short_form`, `Tax_Rate`, `base_rate` (`nvarchar(max)`). No `CompanyID`. No FK. 0 rows. | Who owns a hydrant product | CONFIRMED_BY_DB for shape and emptiness. BUSINESS_DECISION_REQUIRED for ownership. |
-| `tbl_Tieup_Company` | No user object whose name contains `Tieup`. `OBJECT_ID` NULL. | — | CONFIRMED_BY_DB that it is absent. Ownership NOT_VERIFIABLE_FROM_DB. |
+| `tbl_Tieup_Company` | No user object whose name contains `Tieup`. `OBJECT_ID` NULL. | — | CONFIRMED_BY_DB that it is absent. Ownership NOT_VERIFIABLE_FROM_DB. **LIVE (2026-12-03, separate from this UAT audit):** X-18 on `flamex_live` recorded ABSENT (matching object count 0; no stored-module / `sys.sql_expression_dependencies` refs). Explicit user approval 2026-12-03: LIVE absence **CLOSED — ACCEPTED ABSENCE**; no creation or remediation authorized. Residual: metadata searches do not rule out dynamic SQL, external application references, encrypted modules, or dependencies outside the database. See Gate 2 report / HANDOFF. |
 | `tbl_Departments` | PK `DepartmentID`. `DepartmentName` varchar(100) NOT NULL. `IsActive` bit NOT NULL with an unreadable default. `CompanyID` int NULL with default `DF_tbl_Departments_CompanyID` (expression unreadable). 4 rows, `CompanyID` all NULL. No FK to `tbl_login`. | Whether NULL company means shared, unassigned, or unused | Schema CONFIRMED_BY_DB. Ownership BUSINESS_DECISION_REQUIRED. |
 | `tbl_Designations` | PK `DesignationID`. `DesignationName` varchar(100) NOT NULL. `IsActive` bit NOT NULL with an unreadable default. `CompanyID` int NULL with default `DF_tbl_Designations_CompanyID` (expression unreadable). 4 rows, `CompanyID` all NULL. No FK from `tbl_login`. | Same as departments | Schema CONFIRMED_BY_DB. Ownership BUSINESS_DECISION_REQUIRED. |
 
