@@ -135,28 +135,46 @@
             var calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'dayGridMonth',
                 headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' },
-                dayMaxEvents: true,
+                dayMaxEvents: false,
                 selectable: true,   // Enables click-and-drag time selection
                 selectMirror: true, // Visual placeholder during drag
                 events: function (fetchInfo, successCallback, failureCallback) {
                     fetch('visit_planner.aspx/GetCalendarEvents', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json; charset=utf-8' }
+                        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                        body: '{}'
                     })
-                    .then(response => response.json())
-                    .then(data => {
-                        var events = JSON.parse(data.d);
+                    .then(function (response) {
+                        if (!response.ok) throw new Error('Calendar request failed (' + response.status + ')');
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        var events = typeof data.d === 'string' ? JSON.parse(data.d) : (data.d || []);
+                        if (!Array.isArray(events)) events = [];
+                        plannerEvents = events;
+                        plannerLoaded = true;
+                        plannerFailed = false;
                         successCallback(events);
-                        renderVisitList(events);
+                        renderVisitList(events, fetchInfo.start, fetchInfo.end);
                     })
-                    .catch(error => { console.error("Error:", error); failureCallback(error); });
+                    .catch(function (error) {
+                        console.error("Error:", error);
+                        plannerLoaded = true;
+                        plannerFailed = true;
+                        failureCallback(error);
+                        showVisitListMessage('Your visits could not be loaded. Refresh the page and try again.');
+                    });
+                },
+                datesSet: function (info) {
+                    if (plannerLoaded && !plannerFailed) renderVisitList(plannerEvents, info.start, info.end);
                 },
                 select: function (info) {
                     var selectedStart = info.startStr;
                     var selectedEnd = info.endStr;
 
-                    var today = new Date().toISOString().split('T')[0];
-                    var comparisonDate = selectedStart.split('T')[0];
+                    var now = new Date();
+                    var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+                    var comparisonDate = selectedStart.substring(0, 10);
 
                     if (comparisonDate < today) {
                         if (confirm("You highlighted a past time range.\n\nDo you want to log an already executed visit for this time?")) {
@@ -174,29 +192,57 @@
             });
 
             calendar.render();
+            showVisitListMessage('Loading your visits...');
         });
 
-        function renderVisitList(events) {
+        var plannerEvents = [];
+        var plannerLoaded = false;
+        var plannerFailed = false;
+
+        function showVisitListMessage(message) {
             var listContainer = document.getElementById('visitList');
+            listContainer.innerHTML = '<div style="color: #888; text-align: center; margin-top: 40px; font-style: italic;">' + escapeHtml(message) + '</div>';
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderVisitList(events, rangeStart, rangeEnd) {
+            var listContainer = document.getElementById('visitList');
+            var visible = (events || []).filter(function (ev) {
+                if (!rangeStart || !rangeEnd || !ev.start) return true;
+                var start = new Date(ev.start);
+                return start >= rangeStart && start < rangeEnd;
+            });
             listContainer.innerHTML = '';
-            if (events.length === 0) {
-                listContainer.innerHTML = '<div style="color: #888; text-align: center; margin-top: 40px; font-style: italic;">No visits found.<br/><br/>Click a date on the calendar to plan one!</div>';
+            if (visible.length === 0) {
+                var text = (events || []).length === 0
+                    ? 'No visits found. Click a date on the calendar to plan one.'
+                    : 'No visits in this view. Move to another date, or click a date to add one.';
+                showVisitListMessage(text);
                 return;
             }
-            events.sort(function (a, b) { return new Date(b.start) - new Date(a.start); });
+            visible.sort(function (a, b) { return new Date(b.start) - new Date(a.start); });
 
-            events.forEach(function (ev) {
-                var isPlanned = ev.visitPhase === 'Planned';
+            visible.forEach(function (ev) {
+                var phase = ev.visitPhase || 'Planned';
+                var isPlanned = phase === 'Planned';
                 var badgeClass = isPlanned ? 'badge-planned' : 'badge-executed';
                 var borderColor = isPlanned ? '#005f8f' : '#28a745';
                 var html = `
-                    <div class="visit-card" style="border-left: 6px solid ${borderColor};" onclick="handleVisitClick('${ev.id}', '${ev.visitPhase}')">
-                        <div style="font-weight: bold; font-size: 16px; color: #222;">${ev.title}</div>
+                    <div class="visit-card" style="border-left: 6px solid ${borderColor};" onclick="handleVisitClick('${escapeHtml(ev.id)}', '${escapeHtml(phase)}')">
+                        <div style="font-weight: bold; font-size: 16px; color: #222;">${escapeHtml(ev.title)}</div>
                         <div style="font-size: 13px; color: #777; margin: 8px 0; display: flex; align-items: center; gap: 5px;">
                             <span>📅</span> <span>${formatDate(ev.start)}</span>
                         </div>
                         <div style="margin-top: 10px;">
-                            <span class="${badgeClass}" style="padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold;">${ev.visitPhase.toUpperCase()}</span>
+                            <span class="${badgeClass}" style="padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold;">${escapeHtml(phase.toUpperCase())}</span>
                         </div>
                     </div>`;
                 listContainer.insertAdjacentHTML('beforeend', html);
@@ -289,8 +335,9 @@
         </div>
 
         <div class="list-section">
-            <div style="border-bottom: 2px solid #f0f0f0; padding-bottom: 12px; margin-bottom: 20px;">
+            <div style="border-bottom: 2px solid #f0f0f0; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <h3 style="color: #19658A; margin: 0; font-size: 20px; font-weight: 800;">📝 My Itinerary</h3>
+                <a href="vw_dailyrpts.aspx" style="color: #19658A; font-size: 13px; font-weight: 700; text-decoration: none;">Visit list</a>
             </div>
             <div id="visitList" class="visit-list-container"></div>
         </div>

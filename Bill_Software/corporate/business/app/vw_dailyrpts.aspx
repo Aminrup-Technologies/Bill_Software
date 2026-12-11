@@ -105,7 +105,7 @@
         <ContentTemplate>
             
             <table cellpadding="0" cellspacing="0" class="auto-style1" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px;">
-                <tr><td colspan="6" bgcolor="#19658A" style="border-radius: 6px 6px 0 0;"><span class="style2">🔍 Search My Past Visits</span></td></tr>
+                <tr><td colspan="6" bgcolor="#19658A" style="border-radius: 6px 6px 0 0;"><span class="style2">🔍 Search My Past Visits</span><a href="visit_planner.aspx" style="float: right; color: #ffffff; font-weight: bold; margin-right: 12px; text-decoration: none;">Open Visit Planner</a></td></tr>
                 <tr><td colspan="6">
                     <asp:Panel ID="PanelOK" runat="server" BackColor="#EEFFDD" BorderColor="#006600" BorderStyle="Solid" BorderWidth="1px" Visible="False" Padding="10" style="margin-top:10px;">
                         <asp:Label ID="lblOk" runat="server" Font-Bold="true" ForeColor="DarkGreen"></asp:Label>
@@ -144,6 +144,7 @@
                         <asp:BoundField DataField="VisitDate" HeaderText="Date" DataFormatString="{0:dd-MMM-yyyy}" ItemStyle-Font-Bold="true" />
                         <asp:BoundField DataField="CustomerName" HeaderText="Customer" />
                         <asp:BoundField DataField="VisitType" HeaderText="Type" />
+                        <asp:BoundField DataField="VisitPhase" HeaderText="Planner" />
                         <asp:BoundField DataField="Status" HeaderText="Exec. Status" />
                         <asp:TemplateField HeaderText="Approval">
                             <ItemTemplate>

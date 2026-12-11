@@ -22,9 +22,11 @@ namespace Bill_Software.corporate.business.app
             }
             if (!IsPostBack)
             {
-                // Default search: Last 30 days to today
-                txtSearchFrom.Text = DateTime.Now.AddDays(-30).ToString("dd-MMM-yyyy");
-                txtSearchTo.Text = DateTime.Now.ToString("dd-MMM-yyyy");
+                // Default search: previous calendar month through today, so a field
+                // month still on the planner is not hidden by a rolling 30-day window.
+                DateTime today = DateTime.Today;
+                txtSearchFrom.Text = new DateTime(today.Year, today.Month, 1).AddMonths(-1).ToString("dd-MMM-yyyy");
+                txtSearchTo.Text = today.ToString("dd-MMM-yyyy");
                 BindSalesVisits();
             }
         }
@@ -39,8 +41,9 @@ namespace Bill_Software.corporate.business.app
 
         protected void btnResetSearch_Click(object sender, EventArgs e)
         {
-            txtSearchFrom.Text = DateTime.Now.AddDays(-30).ToString("dd-MMM-yyyy");
-            txtSearchTo.Text = DateTime.Now.ToString("dd-MMM-yyyy");
+            DateTime today = DateTime.Today;
+            txtSearchFrom.Text = new DateTime(today.Year, today.Month, 1).AddMonths(-1).ToString("dd-MMM-yyyy");
+            txtSearchTo.Text = today.ToString("dd-MMM-yyyy");
             ddlSearchStatus.SelectedIndex = 0;
             BindSalesVisits();
         }
@@ -51,7 +54,7 @@ namespace Bill_Software.corporate.business.app
 
             // Base query — strict tenant isolation
             string query = @"
-            SELECT Id, VisitDate, CustomerName, VisitType, Status, ApprovalStatus 
+            SELECT Id, VisitDate, CustomerName, VisitType, VisitPhase, Status, ApprovalStatus 
             FROM tbl_SalesVisitReport
             WHERE CreatedByCode = @CreatedByCode AND CompanyID = @CompanyID ";
 
@@ -256,7 +259,16 @@ namespace Bill_Software.corporate.business.app
                     UPDATE tbl_SalesVisitReport
                     SET VisitDate = @VisitDate, CustomerName = @CustomerName, Department = @Department, ContactPerson = @ContactPerson,
                         VisitType = @VisitType, DiscussionPoints = @DiscussionPoints, FollowUpRequired = @FollowUpRequired, 
-                        NextFollowUpDate = @NextFollowUpDate, Status = @Status, AttachmentName = COALESCE(@AttachmentName, AttachmentName)
+                        NextFollowUpDate = @NextFollowUpDate, Status = @Status, AttachmentName = COALESCE(@AttachmentName, AttachmentName),
+                        VisitPhase = CASE
+                            WHEN @Status IN ('Completed', 'Escalated') THEN 'Executed'
+                            WHEN @Status = 'Pending Execution' THEN 'Planned'
+                            ELSE VisitPhase
+                        END,
+                        ExecutionDateTime = CASE
+                            WHEN @Status IN ('Completed', 'Escalated') THEN COALESCE(ExecutionDateTime, @VisitDate)
+                            ELSE ExecutionDateTime
+                        END
                     WHERE Id = @Id AND CompanyID = @CompanyID AND CreatedByCode = @UserId
                       AND ApprovalStatus = 'Pending' 
                       AND NOT EXISTS (SELECT 1 FROM tbl_SalesVisitResponses WHERE VisitId = tbl_SalesVisitReport.Id AND RespondentRole = 'Manager')";

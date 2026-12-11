@@ -7,6 +7,8 @@
 -- What:      1. Updated `GetCalendarEvents` to return `end` properties.
 --            2. Modified `btnSubmitExecution_Click` to insert `ParentVisitId` and 
 --               `VisitEndDate` into `tbl_SalesVisitReport`.
+--            3. Skip a visit with no start date, and drop an end that is earlier
+--               than the start, so one bad row does not blank the calendar.
 -----------------------------------------------------------------------------------------
 */
 using System;
@@ -56,20 +58,22 @@ namespace Bill_Software.corporate.business.app
                     {
                         while (rdr.Read())
                         {
-                            string phase = rdr["VisitPhase"].ToString();
+                            if (rdr["VisitDate"] == DBNull.Value) continue;
+
+                            string phase = rdr["VisitPhase"] == DBNull.Value ? "" : rdr["VisitPhase"].ToString();
                             DateTime vDate = Convert.ToDateTime(rdr["VisitDate"]);
 
-                            // Handle potential NULL end dates gracefully
                             DateTime? vEndDate = rdr["VisitEndDate"] != DBNull.Value
                                 ? Convert.ToDateTime(rdr["VisitEndDate"])
                                 : (DateTime?)null;
+                            if (vEndDate.HasValue && vEndDate.Value < vDate) vEndDate = null;
 
                             eventsList.Add(new CalendarEvent
                             {
                                 id = rdr["Id"].ToString(),
-                                title = rdr["CustomerName"].ToString(),
+                                title = rdr["CustomerName"] == DBNull.Value ? "" : rdr["CustomerName"].ToString(),
                                 start = vDate.ToString("yyyy-MM-ddTHH:mm:ss"),
-                                end = vEndDate?.ToString("yyyy-MM-ddTHH:mm:ss"), // Passes End Time to calendar
+                                end = vEndDate?.ToString("yyyy-MM-ddTHH:mm:ss"),
                                 className = (phase == "Planned") ? "event-planned" : "event-executed",
                                 visitPhase = phase
                             });
@@ -79,6 +83,7 @@ namespace Bill_Software.corporate.business.app
             }
 
             JavaScriptSerializer js = new JavaScriptSerializer();
+            js.MaxJsonLength = int.MaxValue;
             return js.Serialize(eventsList);
         }
 
