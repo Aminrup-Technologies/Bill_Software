@@ -28,9 +28,17 @@ Register: `docs/operations/ticket-register.md`. Helper: `docs/operations/itop-re
 
 Set both ids in the create call, as OQL (`SELECT Service WHERE id = …` and `SELECT ServiceSubcategory WHERE id = …`). A numeric service id is rejected for `AT012`, and a later update does not replay `Ticket - New Trigger`, so the team mail gets no recipient. Do not use Service 33.
 
-Flame-ex defaults (live REST + `Bill.Master.cs`, not the ATS org):
+## Organization scope
 
-- `org_id` = 7 — `SELECT Organization WHERE name = 'Flame-ex'`
+This workspace uses iTop organization **Flame-ex** only (`org_id` 7, `SELECT Organization WHERE name = 'Flame-ex'`). Account `AT012` can also read other orgs, including ATS (`org_id` 6). Skip those rows. Do not list, create, assign, pending, reassign, or resolve them.
+
+- Every `UserRequest` read includes `org_id = 7` in the OQL key.
+- Every `UserRequest` create sets `org_id` to 7.
+- Example: `SELECT UserRequest WHERE org_id = 7 AND status NOT IN ('resolved', 'closed')`
+
+Flame-ex defaults (live REST + `Bill.Master.cs`):
+
+- `org_id` = 7
 - `caller_id` = 10 — `SELECT Person WHERE email = 'flameex.tickets@aminruptechnologies.co.in'`
 - Assign `team_id` = 8 (IT Support). The agent must be on that team or assign fails.
 - Default agent 13 (Sr. Developer). CR may use 6 (Tech Lead).
@@ -62,6 +70,7 @@ Proven on R-000331: `ev_assign` from `new` or `pending`; `ev_pending` with `pend
 
 - No create before confirmation.
 - No assign unless asked.
+- Flame-ex only (`org_id` 7). Do not query or update any other organization.
 - No auto-close.
 - Prefer `core/apply_stimulus` over a raw status write.
 - Keep `AuthGuard` / `SecurePage` and the rest of this repo's auth. Do not weaken auth so iTop will work.

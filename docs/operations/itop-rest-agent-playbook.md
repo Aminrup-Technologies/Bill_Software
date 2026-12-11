@@ -2,9 +2,11 @@
 
 Short helper for agents. Credentials stay in repo-root `.itop.local.env` (template: `.itop.local.env.example`). Never print `ITOP_AUTH_PWD`. Never put the password in Windows User or Machine environment variables.
 
-Confirmed for this workspace (`AT012`, org Flame-ex):
+Confirmed for this workspace (`AT012`, org Flame-ex only):
 
 - `org_id` 7, `caller_id` 10
+- Reads and writes stay on Flame-ex. `AT012` can also see ATS (`org_id` 6). Do not return or change those tickets.
+- Every `UserRequest` OQL key includes `org_id = 7`. Create sets `org_id` to 7.
 - IR `service_id` 2 + subcategory 52; SR 2 + 53; CR 4 + 54
 - Assign only when asked: `team_id` 8, `agent_id` 13 (CR may use 6). Those rows are not readable by `AT012`.
 
@@ -62,6 +64,19 @@ Expect `code` 0. Do not write the password to the host or the transcript.
 ```powershell
 $smoke = Invoke-ItopRest -Payload @{ operation = "list_operations" }
 "code=$($smoke.code) message=$($smoke.message)"
+```
+
+## Read UserRequests
+
+Scope the key to Flame-ex. Open tickets:
+
+```powershell
+Invoke-ItopRest -Payload @{
+  operation     = "core/get"
+  class         = "UserRequest"
+  key           = "SELECT UserRequest WHERE org_id = 7 AND status NOT IN ('resolved', 'closed')"
+  output_fields = "id,ref,title,status,priority,start_date,last_update,caller_id_friendlyname,agent_id_friendlyname"
+}
 ```
 
 ## Create UserRequest

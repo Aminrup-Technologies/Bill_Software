@@ -6,7 +6,7 @@ alwaysApply: true
 # Pre-task ticket — Project_FLMX
 
 Every ask gets its own ticket, including a small one. Do not batch several asks into one UserRequest.
-REST calls, catalog ids, and org defaults are in `itop-rest-lifecycle.mdc`.
+REST calls, catalog ids, and org defaults are in `itop-rest-lifecycle.mdc`. iTop work is Flame-ex only (`org_id` 7).
 
 ## Classify
 
@@ -38,4 +38,5 @@ When that ticket’s commit or PR is done, or the user says resolve:
 - No assign unless asked.
 - No auto-close.
 - One local id ↔ one UserRequest. Never reuse an id.
+- iTop reads and writes stay on Flame-ex (`org_id` 7). Skip other organizations.
 - Keep `AuthGuard` / `SecurePage`. Do not weaken auth so iTop will work.
