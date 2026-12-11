@@ -1,0 +1,67 @@
+---
+description: iTop UserRequest gates for Project_FLMX. Load secrets only from repo-root .itop.local.env.
+alwaysApply: true
+---
+
+# iTop REST lifecycle — Project_FLMX
+
+Repo: `Bill_Software` (Flame-ex). Support branch: `July_to_Sept26_DevNSupport`.
+Local ids: `FLMX-{IR|SR|CR}-nnn`. One local id maps to one iTop UserRequest. Do not reuse ids.
+Register: `docs/operations/ticket-register.md`. Helper: `docs/operations/itop-rest-agent-playbook.md`.
+
+## Auth
+
+- Load only from repo-root `.itop.local.env` (template `.itop.local.env.example`).
+- Keys: `ITOP_BASE_URL`, `ITOP_AUTH_USER`, `ITOP_AUTH_PWD` (optional `ITOP_AUTH_TOKEN`).
+- This workspace account is `AT012` (`Web.config` key `iTopUser`). The password stays in `.itop.local.env` only.
+- Never store the password in Windows User or Machine environment variables.
+- Never commit `.itop.local.env`. Never print `ITOP_AUTH_PWD`.
+- POST `{ITOP_BASE_URL}/webservices/rest.php` as form fields: `version=1.3`, `auth_user`, `auth_pwd`, `json_data`.
+
+## Map IR / SR / CR
+
+| Type | When | service_id | servicesubcategory_id |
+|------|------|------------|------------------------|
+| IR | Broken vs intended | 2 AS-Application Support | 52 |
+| SR | Support, docs, config, ops | 2 AS-Application Support | 53 |
+| CR | Design, schema, workflow, or authorization change | 4 DD-Custom Development | 54 |
+
+Set both ids in the create call, as OQL (`SELECT Service WHERE id = …` and `SELECT ServiceSubcategory WHERE id = …`). A numeric service id is rejected for `AT012`, and a later update does not replay `Ticket - New Trigger`, so the team mail gets no recipient. Do not use Service 33.
+
+Flame-ex defaults (live REST + `Bill.Master.cs`, not the ATS org):
+
+- `org_id` = 7 — `SELECT Organization WHERE name = 'Flame-ex'`
+- `caller_id` = 10 — `SELECT Person WHERE email = 'flameex.tickets@aminruptechnologies.co.in'`
+- Assign `team_id` = 8 (IT Support). The agent must be on that team or assign fails.
+- Default agent 13 (Sr. Developer). CR may use 6 (Tech Lead).
+- Pass team and agent as OQL (`SELECT Team WHERE id = 8`, `SELECT Person WHERE id = 13`). `AT012` cannot read those rows, and a numeric id can be rejected the same way as Service.
+- Account `AT012` is a REST Services User. Portal-only rights cannot run this API.
+
+Proven on R-000331: `ev_assign` from `new` or `pending`; `ev_pending` with `pending_reason`; `ev_reassign` while `assigned`; `ev_resolve` from `assigned`. Create, assign, reassign, pending, and resolve each sent their iTop mail (Context REST/JSON). Omitting `resolution_code` stored `assistance`. Send it explicitly with the HTML solution. Final automated state is **resolved**.
+
+## Gated actions
+
+| Step | When allowed | REST |
+|------|----------------|------|
+| Create | Only after the user confirms type + title | `core/create` on `UserRequest` |
+| Assign | Only when the user asks, from `new` or `pending` | `ev_assign` team 8 + agent |
+| Pending | Only when the user asks, from `assigned` | `ev_pending` plus `pending_reason` |
+| Reassign | Only when the user asks, while `assigned` | `ev_reassign` with the new agent. `ev_assign` does not change the agent of an assigned ticket |
+| Resolve | That ticket’s commit or PR is done, or the user says resolve. Ticket must already be `assigned` | `ev_resolve` with `resolution_code` and an HTML `solution` |
+| Close | Never automatic. No `ev_close` unless that turn explicitly asks | — |
+
+## Task start
+
+1. Propose: `Ticket: {ID} · Type: IR|SR|CR · Title: … — <one-line reason>`
+2. Add a row to `docs/operations/ticket-register.md`.
+3. Wait for confirmation before create.
+4. After create, write the iTop `ref` and id into Notes.
+5. Keep one local ticket to one UserRequest.
+
+## Hard stops
+
+- No create before confirmation.
+- No assign unless asked.
+- No auto-close.
+- Prefer `core/apply_stimulus` over a raw status write.
+- Keep `AuthGuard` / `SecurePage` and the rest of this repo's auth. Do not weaken auth so iTop will work.

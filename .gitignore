@@ -253,3 +253,6 @@ Bill_Software/Uploads/Products/fa6080c7bb89432ea6307c4dd59c3437_RightView.png
 Bill_Software/.cursor/mcp.json
 Bill_Software/.cursor/mcp.local.json
 Bill_Software/.cursor/*.env
+
+# iTop REST credentials for this repo only. Never commit.
+.itop.local.env

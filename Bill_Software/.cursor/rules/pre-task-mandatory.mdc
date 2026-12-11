@@ -1,0 +1,41 @@
+---
+description: One task, one iTop ticket. Classify IR, SR, or CR before work.
+alwaysApply: true
+---
+
+# Pre-task ticket — Project_FLMX
+
+Every ask gets its own ticket, including a small one. Do not batch several asks into one UserRequest.
+REST calls, catalog ids, and org defaults are in `itop-rest-lifecycle.mdc`.
+
+## Classify
+
+| Type | Use when |
+|------|----------|
+| IR | Broken vs intended: defect, regression, crash, wrong data, auth failure. Restore behavior. Diagnose before coding. |
+| SR | Support, ops, docs, config, or other small non-behavior work. If the scope becomes design, schema, or workflow, reclassify to CR. |
+| CR | Intentional product or baseline change: feature, schema, stored procedure, workflow, or authorization model. Stop for confirmation before implementing. |
+
+## Start
+
+1. Propose: `Ticket: FLMX-{IR|SR|CR}-nnn · Type: IR|SR|CR · Title: … — <reason>`
+2. Add a row to `docs/operations/ticket-register.md` with status Proposed.
+3. Wait for confirmation, then mark it Confirmed and create the iTop UserRequest.
+4. Write the iTop `ref` and id into the register. Do not assign unless asked.
+5. Prefer one ticket per branch or PR. For a list of items, propose the tickets, then run them one at a time.
+
+## Resolve
+
+When that ticket’s commit or PR is done, or the user says resolve:
+
+1. `ev_resolve` only from `assigned`, with `resolution_code` and an HTML `solution` that names the register id, root cause, outcome, and PR URL.
+2. Mark the register Done.
+3. Leave iTop at **resolved**. Do not close.
+
+## Hard stops
+
+- No create before confirmation.
+- No assign unless asked.
+- No auto-close.
+- One local id ↔ one UserRequest. Never reuse an id.
+- Keep `AuthGuard` / `SecurePage`. Do not weaken auth so iTop will work.
