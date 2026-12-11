@@ -17,4 +17,4 @@ iTop: `https://support.aminruptechnologies.co.in`. Account `AT012`. Credentials:
 | FLMX-SR-005 | SR | List Flame-ex tickets excluding resolved | Proposed | | Read-only. org 7, status not resolved. Not created in iTop until confirmed. |
 | FLMX-SR-006 | SR | Resolve empty New Client report R-000323 | Done | R-000323 | id 318. Blank New_client.aspx report from FLM037, no screenshot, no code change. Assigned, resolved as assistance, then closed on request. |
 | FLMX-SR-007 | SR | Pull context for R-000322 | Proposed | | Read-only context for the existing Flame-ex visit-planner report. Not created in iTop until confirmed. |
-| FLMX-IR-001 | IR | Visit planner calendar omits field updates | Confirmed | R-000332 | id 327. Parent R-000322 (id 317). Assigned to IT Support / Sr. Developer. Branch cursor/FLMX-IR-001-visit-planner-calendar. |
+| FLMX-IR-001 | IR | Visit planner calendar omits field updates | Done | R-000332 | id 327. Parent R-000322 resolved with it. Calendar loads visits with the page. Confirmed on localhost against flamex_live. Q4 branch Oct_to_Dec26_DevNSupport at 7c6be0d. Not closed. |
