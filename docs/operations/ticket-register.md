@@ -4,7 +4,7 @@ Local mirror of iTop UserRequests for this repo only. One local ticket maps to o
 
 Scheme: `FLMX-{IR|SR|CR}-nnn` (example `FLMX-IR-001`). Status moves Proposed → Confirmed → Done. iTop itself stays at resolved until a person closes it.
 
-Support branch: `July_to_Sept26_DevNSupport`.
+Support branch: `Oct_to_Dec26_DevNSupport`.
 
 iTop: `https://support.aminruptechnologies.co.in`. Account `AT012`. Credentials: repo-root `.itop.local.env` (gitignored). Org 7 (Flame-ex), caller 10.
 
