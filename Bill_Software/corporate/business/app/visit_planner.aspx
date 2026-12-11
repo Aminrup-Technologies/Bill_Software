@@ -129,6 +129,8 @@
     </style>
 
     <script type="text/javascript">
+        var plannerEvents = <%= CalendarEventsJson %>;
+
         document.addEventListener('DOMContentLoaded', function () {
             var calendarEl = document.getElementById('calendar');
 
@@ -138,35 +140,9 @@
                 dayMaxEvents: false,
                 selectable: true,   // Enables click-and-drag time selection
                 selectMirror: true, // Visual placeholder during drag
-                events: function (fetchInfo, successCallback, failureCallback) {
-                    fetch('visit_planner.aspx/GetCalendarEvents', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-                        body: '{}'
-                    })
-                    .then(function (response) {
-                        if (!response.ok) throw new Error('Calendar request failed (' + response.status + ')');
-                        return response.json();
-                    })
-                    .then(function (data) {
-                        var events = typeof data.d === 'string' ? JSON.parse(data.d) : (data.d || []);
-                        if (!Array.isArray(events)) events = [];
-                        plannerEvents = events;
-                        plannerLoaded = true;
-                        plannerFailed = false;
-                        successCallback(events);
-                        renderVisitList(events, fetchInfo.start, fetchInfo.end);
-                    })
-                    .catch(function (error) {
-                        console.error("Error:", error);
-                        plannerLoaded = true;
-                        plannerFailed = true;
-                        failureCallback(error);
-                        showVisitListMessage('Your visits could not be loaded. Refresh the page and try again.');
-                    });
-                },
+                events: plannerEvents,
                 datesSet: function (info) {
-                    if (plannerLoaded && !plannerFailed) renderVisitList(plannerEvents, info.start, info.end);
+                    renderVisitList(plannerEvents, info.start, info.end);
                 },
                 select: function (info) {
                     var selectedStart = info.startStr;
@@ -192,12 +168,7 @@
             });
 
             calendar.render();
-            showVisitListMessage('Loading your visits...');
         });
-
-        var plannerEvents = [];
-        var plannerLoaded = false;
-        var plannerFailed = false;
 
         function showVisitListMessage(message) {
             var listContainer = document.getElementById('visitList');

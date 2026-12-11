@@ -26,20 +26,24 @@ namespace Bill_Software.corporate.business.app
     {
         protected override string RequiredPermissionKey { get { return "visit_planner"; } }
 
+        protected string CalendarEventsJson = "[]";
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (HttpContext.Current.Session["USERID"] == null)
             {
                 Response.Redirect("~/index.aspx");
+                return;
             }
+
+            // Same request as the page. The separate page-method call was returning
+            // a non-JSON response and left the month blank while the visit list loaded.
+            CalendarEventsJson = SerializeCalendarEvents(BuildCalendarEvents());
         }
 
-        [WebMethod(EnableSession = true)]
-        public static string GetCalendarEvents()
+        private static List<CalendarEvent> BuildCalendarEvents()
         {
-            AuthGuard.EnsureWebMethodPermission("visit_planner");
             string userId = HttpContext.Current.Session["USERID"].ToString();
-
             List<CalendarEvent> eventsList = new List<CalendarEvent>();
             string connStr = ConfigurationManager.ConnectionStrings["DbConn"].ConnectionString;
 
@@ -60,7 +64,8 @@ namespace Bill_Software.corporate.business.app
                         {
                             if (rdr["VisitDate"] == DBNull.Value) continue;
 
-                            string phase = rdr["VisitPhase"] == DBNull.Value ? "" : rdr["VisitPhase"].ToString();
+                            string phase = rdr["VisitPhase"] == DBNull.Value ? "Planned" : rdr["VisitPhase"].ToString();
+                            if (string.IsNullOrWhiteSpace(phase)) phase = "Planned";
                             DateTime vDate = Convert.ToDateTime(rdr["VisitDate"]);
 
                             DateTime? vEndDate = rdr["VisitEndDate"] != DBNull.Value
@@ -82,9 +87,21 @@ namespace Bill_Software.corporate.business.app
                 }
             }
 
+            return eventsList;
+        }
+
+        private static string SerializeCalendarEvents(List<CalendarEvent> eventsList)
+        {
             JavaScriptSerializer js = new JavaScriptSerializer();
             js.MaxJsonLength = int.MaxValue;
-            return js.Serialize(eventsList);
+            return js.Serialize(eventsList).Replace("<", "\\u003c");
+        }
+
+        [WebMethod(EnableSession = true)]
+        public static string GetCalendarEvents()
+        {
+            AuthGuard.EnsureWebMethodPermission("visit_planner");
+            return SerializeCalendarEvents(BuildCalendarEvents());
         }
 
         public class CalendarEvent
