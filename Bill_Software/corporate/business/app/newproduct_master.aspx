@@ -458,6 +458,8 @@
             setTxt('pvBrand', val('<%= txtBrand.ClientID %>'));
             setTxt('pvOem', val('<%= txtOemUrl.ClientID %>'));
             setTxt('pvMoq', val('<%= TextBox3.ClientID %>'));
+            setTxt('pvMsl', val('<%= txtMsl.ClientID %>'));
+            setTxt('pvMinTbo', val('<%= txtMinTbo.ClientID %>'));
             setTxt('pvExpiry', val('<%= txtfromDate.ClientID %>'));
             setTxt('pvSaleNote', val('<%= TextBox4.ClientID %>'));
             setTxt('pvSpec', val('<%= txtproducttype.ClientID %>'));
@@ -723,6 +725,7 @@
             setTxt('mdBrand', g('brand')); setTxt('mdUnit', g('unit'));
             setTxt('mdSrate', g('srate')); setTxt('mdPrate', g('prate'));
             setTxt('mdTax', g('tax')); setTxt('mdQty', g('qty')); setTxt('mdMoq', g('moq'));
+            setTxt('mdMsl', g('msl')); setTxt('mdMinTbo', g('mintbo'));
             setTxt('mdExpiry', g('expiry')); setTxt('mdSaleNote', g('salenote'));
             setTxt('mdRemarks', g('remarks')); setTxt('mdSpec', g('spec'));
             setTxt('mdIsNew', g('isnew') === '1' || g('isnew').toLowerCase() === 'true' ? 'Yes' : 'No');
@@ -923,6 +926,14 @@
                     <asp:TextBox ID="TextBox3" runat="server" CssClass="textbox_U_style" onkeypress="return validate(event)"></asp:TextBox>
                 </div>
                 <div class="form-group">
+                    <label>MSL Value</label>
+                    <asp:TextBox ID="txtMsl" runat="server" CssClass="textbox_U_style" onkeypress="return validate(event)"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label>Min TBO Value</label>
+                    <asp:TextBox ID="txtMinTbo" runat="server" CssClass="textbox_U_style" onkeypress="return validate(event)"></asp:TextBox>
+                </div>
+                <div class="form-group">
                     <label>Catalog Flags</label>
                     <div class="flag-row">
                         <label><asp:CheckBox ID="chkIsNew" runat="server" /> Is New</label>
@@ -1111,6 +1122,8 @@
                                         data-tax='<%# Server.HtmlEncode(Convert.ToString(Eval("Tax_Rate"))) %>'
                                         data-qty='<%# Server.HtmlEncode(Convert.ToString(Eval("Quantity"))) %>'
                                         data-moq='<%# Server.HtmlEncode(Convert.ToString(Eval("MOQ_Value"))) %>'
+                                        data-msl='<%# Server.HtmlEncode(Convert.ToString(Eval("MSL_Value"))) %>'
+                                        data-mintbo='<%# Server.HtmlEncode(Convert.ToString(Eval("MinTBO_Value"))) %>'
                                         data-expiry='<%# Server.HtmlEncode(FormatExpiry(Eval("ExpiryDate"))) %>'
                                         data-salenote='<%# Server.HtmlEncode(Convert.ToString(Eval("SaleNote"))) %>'
                                         data-remarks='<%# Server.HtmlEncode(Convert.ToString(Eval("Product_catagory"))) %>'
@@ -1178,6 +1191,8 @@
                             <div class="pd-field"><div class="k">GST / Tax</div><div class="v" id="mdTax"></div></div>
                             <div class="pd-field"><div class="k">Stock Qty</div><div class="v" id="mdQty"></div></div>
                             <div class="pd-field"><div class="k">MOQ</div><div class="v" id="mdMoq"></div></div>
+                            <div class="pd-field"><div class="k">MSL</div><div class="v" id="mdMsl"></div></div>
+                            <div class="pd-field"><div class="k">Min TBO</div><div class="v" id="mdMinTbo"></div></div>
                             <div class="pd-field"><div class="k">Expiry Date</div><div class="v" id="mdExpiry"></div></div>
                         </div>
                     </div>
@@ -1270,6 +1285,8 @@
                 <div><div class="k">Stock Qty</div><div class="v" id="pvQty"></div></div>
                 <div><div class="k">GST / Tax</div><div class="v" id="pvTax"></div></div>
                 <div><div class="k">MOQ</div><div class="v" id="pvMoq"></div></div>
+                <div><div class="k">MSL</div><div class="v" id="pvMsl"></div></div>
+                <div><div class="k">Min TBO</div><div class="v" id="pvMinTbo"></div></div>
                 <div><div class="k">Expiry</div><div class="v" id="pvExpiry"></div></div>
                 <div class="full"><div class="k">Catalog Flags</div><div class="v" id="pvFlags"></div></div>
                 <div class="full"><div class="k">OEM Reference URL</div><div class="v" id="pvOem"></div></div>

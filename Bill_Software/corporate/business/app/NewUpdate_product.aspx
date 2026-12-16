@@ -321,6 +321,22 @@
         </tr>
         <tr>
             <td>&nbsp;</td>
+            <td>&nbsp;&nbsp; MSL VALUE&nbsp;</td>
+            <td>
+                <asp:TextBox ID="txtMsl" runat="server" CssClass="textbox_U_style" Width="300px" onkeypress="return validate(event)"></asp:TextBox>
+            </td>
+            <td>&nbsp;</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td>&nbsp;&nbsp; MIN TBO VALUE&nbsp;</td>
+            <td>
+                <asp:TextBox ID="txtMinTbo" runat="server" CssClass="textbox_U_style" Width="300px" onkeypress="return validate(event)"></asp:TextBox>
+            </td>
+            <td>&nbsp;</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
             <td>&nbsp;<asp:Label ID="Label24" runat="server" Text="*" ForeColor="Red"></asp:Label>&nbsp;BASE RATE (RS)</td>
             <td>
                 <asp:TextBox ID="txtSalerate" runat="server" CssClass="textbox_U_style" onkeypress="return validate(event)" Width="300px"></asp:TextBox>

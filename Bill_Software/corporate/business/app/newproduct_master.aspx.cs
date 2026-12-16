@@ -134,7 +134,7 @@ namespace Bill_Software.corporate.business.app
 
         private void BindSharedProductParams(SqlCommand cmd, string productCode, string category, string purchaseRate,
             decimal saleRate, decimal taxRate, string productName, string type, string unit, string brand,
-            int parentId, decimal quantity, decimal moq, DateTime? expiryDate, string imagePath,
+            int parentId, decimal quantity, decimal moq, decimal msl, decimal minTbo, DateTime? expiryDate, string imagePath,
             bool isNewFlag, bool isFastMoving, string normName)
         {
             // Align with flamex_uat column types to avoid truncation / conversion failures on update.
@@ -155,6 +155,12 @@ namespace Bill_Software.corporate.business.app
             cmd.Parameters["@QuantityNum"].Precision = 18;
             cmd.Parameters["@QuantityNum"].Scale = 3;
             cmd.Parameters.Add("@MOQ_Value", SqlDbType.NVarChar, 100).Value = moq.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            cmd.Parameters.Add("@MSL_Value", SqlDbType.Decimal).Value = msl;
+            cmd.Parameters["@MSL_Value"].Precision = 18;
+            cmd.Parameters["@MSL_Value"].Scale = 3;
+            cmd.Parameters.Add("@MinTBO_Value", SqlDbType.Decimal).Value = minTbo;
+            cmd.Parameters["@MinTBO_Value"].Precision = 18;
+            cmd.Parameters["@MinTBO_Value"].Scale = 3;
             cmd.Parameters.Add("@SaleNote", SqlDbType.NVarChar, 100).Value = DbStr(Clip(TextBox4.Text != null ? TextBox4.Text.Trim() : "", 100));
             if (expiryDate.HasValue)
             {
@@ -284,7 +290,8 @@ namespace Bill_Software.corporate.business.app
 
             string sql = @"SELECT Id, ProductID, Product_code, ProductName, ProductOrServiceCat, Brand, Specification, Product_catagory, Type,
                                   ISNULL(Sail_Rate,0) AS Sail_Rate, ISNULL(Purches_Rate,0) AS Purches_Rate, ISNULL(Tax_Rate,0) AS Tax_Rate, Unit,
-                                  ISNULL(Quantity,0) AS Quantity, ISNULL(MOQ_Value,0) AS MOQ_Value, SaleNote, ExpiryDate, ImageUrl,
+                                  ISNULL(Quantity,0) AS Quantity, ISNULL(MOQ_Value,0) AS MOQ_Value,
+                                  ISNULL(MSL_Value,0) AS MSL_Value, ISNULL(MinTBO_Value,0) AS MinTBO_Value, SaleNote, ExpiryDate, ImageUrl,
                                   ISNULL(IsNew,0) AS IsNew, ISNULL(IsFastMoving,0) AS IsFastMoving,
                                   AddedbyUserId, AddedOn, ModifiedByUserId, ModifiedOn
                            FROM tbl_NewProduct
@@ -439,6 +446,8 @@ namespace Bill_Software.corporate.business.app
             txtUnit.Text = "";
             TextBox2.Text = "";
             TextBox3.Text = "";
+            txtMsl.Text = "";
+            txtMinTbo.Text = "";
             txtSalerate.Text = "";
             txtPurchaseRate.Text = "";
             TextBox4.Text = "N/A";
@@ -605,11 +614,23 @@ namespace Bill_Software.corporate.business.app
             decimal taxRate = 0m;
             decimal quantity = 0m;
             decimal moq = 0m;
+            decimal msl = 0m;
+            decimal minTbo = 0m;
             Decimal.TryParse(txtSalerate.Text, out saleRate);
             if (cmbtax.SelectedItem != null)
                 Decimal.TryParse(cmbtax.SelectedItem.Text, out taxRate);
             Decimal.TryParse(TextBox2.Text, out quantity);
             Decimal.TryParse(TextBox3.Text, out moq);
+            if (!string.IsNullOrWhiteSpace(txtMsl.Text) && (!Decimal.TryParse(txtMsl.Text, out msl) || msl < 0m))
+            {
+                ShowErr("MSL Value must be zero or a positive number.");
+                return;
+            }
+            if (!string.IsNullOrWhiteSpace(txtMinTbo.Text) && (!Decimal.TryParse(txtMinTbo.Text, out minTbo) || minTbo < 0m))
+            {
+                ShowErr("Min TBO Value must be zero or a positive number.");
+                return;
+            }
             string purchaseRate = txtPurchaseRate.Text != null ? txtPurchaseRate.Text.Trim() : "";
             bool isNewFlag = chkIsNew.Checked;
             bool isFastMoving = chkIsFastMoving.Checked;
@@ -723,16 +744,16 @@ namespace Bill_Software.corporate.business.app
                             if (hfEditProductID.Value == "")
                             {
                                 string queryNewProduct = @"INSERT INTO tbl_NewProduct
-                                    (Product_code, ProductOrServiceCat, Purches_Rate, Sail_Rate, Tax_Rate, Product_catagory, ProductName, Type, [Unit], Brand, parentId, Specification, Quantity, Quantity_Num, MOQ_Value, SaleNote, ExpiryDate, TimeStamp, ProductID, AddedbyUserId, AddedOn, CompanyID, ViewMode, DeleteMode, ImageUrl, IsNew, IsFastMoving, NormalizedProductName)
+                                    (Product_code, ProductOrServiceCat, Purches_Rate, Sail_Rate, Tax_Rate, Product_catagory, ProductName, Type, [Unit], Brand, parentId, Specification, Quantity, Quantity_Num, MOQ_Value, MSL_Value, MinTBO_Value, SaleNote, ExpiryDate, TimeStamp, ProductID, AddedbyUserId, AddedOn, CompanyID, ViewMode, DeleteMode, ImageUrl, IsNew, IsFastMoving, NormalizedProductName)
                                     VALUES
-                                    (@ProductCode, @ProductOrServiceCat, @PurchesRate, @SaleRate, @TaxRate, @Product_catagory, @ProductName, @Type, @Unit, @Brand, @ParentId, @Specification, @Quantity, @QuantityNum, @MOQ_Value, @SaleNote, @ExpiryDate, GETDATE(), @ProductID, @AddedbyUserId, GETDATE(), @CompanyID, 1, 0, @ImageUrl, @IsNew, @IsFastMoving, @NormName);
+                                    (@ProductCode, @ProductOrServiceCat, @PurchesRate, @SaleRate, @TaxRate, @Product_catagory, @ProductName, @Type, @Unit, @Brand, @ParentId, @Specification, @Quantity, @QuantityNum, @MOQ_Value, @MSL_Value, @MinTBO_Value, @SaleNote, @ExpiryDate, GETDATE(), @ProductID, @AddedbyUserId, GETDATE(), @CompanyID, 1, 0, @ImageUrl, @IsNew, @IsFastMoving, @NormName);
                                     SELECT SCOPE_IDENTITY();";
 
                                 int newId = 0;
                                 using (SqlCommand cmdNewProduct = new SqlCommand(queryNewProduct, conn, trans))
                                 {
                                     BindSharedProductParams(cmdNewProduct, productCode, category, purchaseRate, saleRate, taxRate,
-                                        productName, type, unit, brand, parentId, quantity, moq, expiryDate, imagePath,
+                                        productName, type, unit, brand, parentId, quantity, moq, msl, minTbo, expiryDate, imagePath,
                                         isNewFlag, isFastMoving, normName);
                                     cmdNewProduct.Parameters.Add("@ProductID", SqlDbType.NVarChar, 250).Value = DbStr(Clip(productid, 250));
                                     cmdNewProduct.Parameters.Add("@AddedbyUserId", SqlDbType.VarChar, 50).Value = DbStr(Clip(userId, 50));
@@ -785,6 +806,7 @@ namespace Bill_Software.corporate.business.app
                                     Sail_Rate=@SaleRate, Tax_Rate=@TaxRate, Product_catagory=@Product_catagory, ProductName=@ProductName,
                                     Type=@Type, [Unit]=@Unit, Brand=@Brand, parentId=@ParentId,
                                     Specification=@Specification, Quantity=@Quantity, Quantity_Num=@QuantityNum, MOQ_Value=@MOQ_Value,
+                                    MSL_Value=@MSL_Value, MinTBO_Value=@MinTBO_Value,
                                     SaleNote=@SaleNote, ExpiryDate=@ExpiryDate, ImageUrl=@ImageUrl,
                                     IsNew=@IsNew, IsFastMoving=@IsFastMoving,
                                     NormalizedProductName=@NormName,
@@ -795,7 +817,7 @@ namespace Bill_Software.corporate.business.app
                                 using (SqlCommand cmdUpd = new SqlCommand(updateQuery, conn, trans))
                                 {
                                     BindSharedProductParams(cmdUpd, productCode, category, purchaseRate, saleRate, taxRate,
-                                        productName, type, unit, brand, parentId, quantity, moq, expiryDate, imagePath,
+                                        productName, type, unit, brand, parentId, quantity, moq, msl, minTbo, expiryDate, imagePath,
                                         isNewFlag, isFastMoving, normName);
                                     cmdUpd.Parameters.Add("@ModifiedByUserId", SqlDbType.VarChar, 50).Value = DbStr(Clip(userId, 50));
                                     cmdUpd.Parameters.Add("@Id", SqlDbType.Int).Value = editId;
@@ -1032,7 +1054,7 @@ namespace Bill_Software.corporate.business.app
             using (SqlConnection conn = new SqlConnection(ConnString))
             using (SqlCommand cmd = new SqlCommand(
                 @"SELECT Id, ProductID, Product_code, ProductOrServiceCat, Purches_Rate, Sail_Rate, Tax_Rate, Product_catagory, ProductName, Type, Unit, Brand,
-                         parentId, Specification, Quantity, MOQ_Value, SaleNote, ExpiryDate, ImageUrl,
+                         parentId, Specification, Quantity, MOQ_Value, MSL_Value, MinTBO_Value, SaleNote, ExpiryDate, ImageUrl,
                          ISNULL(IsNew,0) AS IsNew, ISNULL(IsFastMoving,0) AS IsFastMoving,
                          AddedbyUserId, AddedOn, ModifiedByUserId, ModifiedOn
                   FROM tbl_NewProduct WHERE Id=@Id AND CompanyID=@CompanyID AND (DeleteMode=0 OR DeleteMode IS NULL)", conn))
@@ -1061,6 +1083,8 @@ namespace Bill_Software.corporate.business.app
                     TextBox1.Text = re["Specification"] != DBNull.Value ? re["Specification"].ToString() : "";
                     TextBox2.Text = re["Quantity"] != DBNull.Value ? re["Quantity"].ToString() : "";
                     TextBox3.Text = re["MOQ_Value"] != DBNull.Value ? re["MOQ_Value"].ToString() : "";
+                    txtMsl.Text = re["MSL_Value"] != DBNull.Value ? re["MSL_Value"].ToString() : "";
+                    txtMinTbo.Text = re["MinTBO_Value"] != DBNull.Value ? re["MinTBO_Value"].ToString() : "";
                     TextBox4.Text = re["SaleNote"] != DBNull.Value ? re["SaleNote"].ToString() : "N/A";
                     chkIsNew.Checked = re["IsNew"] != DBNull.Value && Convert.ToBoolean(re["IsNew"]);
                     chkIsFastMoving.Checked = re["IsFastMoving"] != DBNull.Value && Convert.ToBoolean(re["IsFastMoving"]);

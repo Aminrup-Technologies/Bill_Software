@@ -56,7 +56,7 @@ namespace Bill_Software.corporate.business.app
         {
             DbCL.Sqlconnection();
             DbCL.ConnectDb();
-            string cmdstring = "select Id,Product_code, ProductOrServiceCat, Sail_Rate, Tax_Rate, Product_catagory, ProductName, Type, Unit, Brand, parentId, Specification, Quantity, MOQ_Value, SaleNote, ExpiryDate, TimeStamp, ProductID from tbl_NewProduct where Id='" + Id + "'";
+            string cmdstring = "select Id,Product_code, ProductOrServiceCat, Sail_Rate, Tax_Rate, Product_catagory, ProductName, Type, Unit, Brand, parentId, Specification, Quantity, MOQ_Value, MSL_Value, MinTBO_Value, SaleNote, ExpiryDate, TimeStamp, ProductID from tbl_NewProduct where Id='" + Id + "'";
             SqlCommand cmd = new SqlCommand(cmdstring, DbCL.Conn);
             SqlDataReader re = cmd.ExecuteReader();
             if (re.Read())
@@ -74,6 +74,8 @@ namespace Bill_Software.corporate.business.app
                 TextBox1.Text = re["Specification"].ToString();
                 TextBox2.Text = re["Quantity"].ToString();
                 TextBox3.Text = re["MOQ_Value"].ToString();
+                txtMsl.Text = re["MSL_Value"] != DBNull.Value ? re["MSL_Value"].ToString() : "0";
+                txtMinTbo.Text = re["MinTBO_Value"] != DBNull.Value ? re["MinTBO_Value"].ToString() : "0";
                 TextBox4.Text = re["SaleNote"].ToString();
                 txtproducttype.Text = re["Product_catagory"].ToString();
                 DateTime expiryDate = re.IsDBNull(re.GetOrdinal("ExpiryDate"))
@@ -89,6 +91,23 @@ namespace Bill_Software.corporate.business.app
 
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            decimal msl = 0m;
+            decimal minTbo = 0m;
+            if (!string.IsNullOrWhiteSpace(txtMsl.Text) && (!decimal.TryParse(txtMsl.Text, out msl) || msl < 0m))
+            {
+                PanelOK.Visible = false;
+                PanelError.Visible = true;
+                lblErrorMsg.Text = "MSL Value must be zero or a positive number.";
+                return;
+            }
+            if (!string.IsNullOrWhiteSpace(txtMinTbo.Text) && (!decimal.TryParse(txtMinTbo.Text, out minTbo) || minTbo < 0m))
+            {
+                PanelOK.Visible = false;
+                PanelError.Visible = true;
+                lblErrorMsg.Text = "Min TBO Value must be zero or a positive number.";
+                return;
+            }
+
             DbCL.Sqlconnection();
             DbCL.ConnectDb();
 
@@ -104,6 +123,8 @@ namespace Bill_Software.corporate.business.app
                                  "Specification = @Specification, " +
                                  "Quantity = @Quantity, " +
                                  "MOQ_Value = @MOQValue, " +
+                                 "MSL_Value = @MSLValue, " +
+                                 "MinTBO_Value = @MinTBOValue, " +
                                  "SaleNote = @SaleNote, " +
                                  "ExpiryDate = @ExpiryDate, " +
                                  "ModifiedByUserId = @ModifiedByUserId, " +
@@ -127,6 +148,8 @@ namespace Bill_Software.corporate.business.app
             cmdUpdateProduct.Parameters.AddWithValue("@Specification", TextBox1.Text);
             cmdUpdateProduct.Parameters.AddWithValue("@Quantity", TextBox2.Text);
             cmdUpdateProduct.Parameters.AddWithValue("@MOQValue", TextBox3.Text);
+            cmdUpdateProduct.Parameters.AddWithValue("@MSLValue", msl);
+            cmdUpdateProduct.Parameters.AddWithValue("@MinTBOValue", minTbo);
             cmdUpdateProduct.Parameters.AddWithValue("@SaleNote", TextBox4.Text);
             cmdUpdateProduct.Parameters.AddWithValue("@ExpiryDate", txtfromDate.Text);  // Assuming the format is correct
             //cmdUpdateProduct.Parameters.AddWithValue("@ProductID", productid);  // Assuming productid is a valid variable
