@@ -366,8 +366,9 @@
                 if (qty <= 0) { messages.push(productName + ": Quantity must be greater than 0."); bad = true; }
                 if (isNaN(rate) || rate <= 0) { messages.push(productName + ": Base Rate must be greater than 0."); bad = true; }
                 if (unit === "") { messages.push(productName + ": Unit (UOM) is required."); bad = true; }
-                if (taxRaw === "" || isNaN(parseFloat(taxRaw))) {
-                    messages.push(productName + ": GST / Tax % must be a number (0 is allowed).");
+                var tax = parseFloat(taxRaw);
+                if (taxRaw === "" || isNaN(tax) || tax < 0 || tax > 100 || Math.floor(tax) !== tax) {
+                    messages.push(productName + ": GST / Tax % must be a whole number from 0 to 100.");
                     bad = true;
                 }
                 rows[i].style.backgroundColor = bad ? "#ffcccc" : "";

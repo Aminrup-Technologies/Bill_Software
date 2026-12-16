@@ -324,6 +324,8 @@ namespace Bill_Software.corporate.business.app
         {
             DataTable dt = ViewState["PhaseProductData"] as DataTable;
             if (dt == null) return;
+            // Inactive wizard steps restore an empty grid. Do not wipe the cart with that.
+            if (gd_Service_Product.Rows.Count != dt.Rows.Count) return;
 
             for (int i = 0; i < gd_Service_Product.Rows.Count; i++)
             {
@@ -546,6 +548,14 @@ namespace Bill_Software.corporate.business.app
                 return;
             }
 
+            SaveCartToViewState();
+            string saveBlock;
+            if (!TryValidateDocumentForSave(out saveBlock))
+            {
+                ShowAlert(saveBlock, true);
+                return;
+            }
+
             Bindquotationno();
             string CGSTSGSTSTATUS = RadioButtonGst.SelectedIndex == 0 ? "YES" : "";
             string IGSTSTATUS = RadioButtonGst.SelectedIndex != 0 ? "YES" : "";
@@ -602,7 +612,7 @@ namespace Bill_Software.corporate.business.app
                             cmd.Parameters.AddWithValue("@Product_name", row["ProductName"]);
                             cmd.Parameters.AddWithValue("@Quantity", Quantity);
                             cmd.Parameters.AddWithValue("@sail_rate", Sail_Rate);
-                            cmd.Parameters.AddWithValue("@Service_tax_rate", Tax_Rate);
+                            cmd.Parameters.Add("@Service_tax_rate", SqlDbType.Int).Value = Convert.ToInt32(Tax_Rate);
                             cmd.Parameters.AddWithValue("@Total_sail_rate", Total_sail_rate);
                             cmd.Parameters.AddWithValue("@Total_sail_rate1", Total_sail_rate1);
                             cmd.Parameters.AddWithValue("@Total_sail_rate2", Total_sail_rate2);
@@ -627,8 +637,8 @@ namespace Bill_Software.corporate.business.app
                     }
 
                     int validDays = (int)ParseDecimal(txt_valdays.Text);
-                    string deliveryTenure = DDL_DeliveryTerms.SelectedValue == "4" ? txt_deltrms.Text.Trim() : (DDL_DeliveryTerms.SelectedValue != "0" ? DDL_DeliveryTerms.SelectedItem.Text : "");
-                    string packageForwarding = DDL_pkgfrwd.SelectedValue == "3" ? txt_pkgfrwd.Text.Trim() : (DDL_pkgfrwd.SelectedValue != "0" ? DDL_pkgfrwd.SelectedItem.Text : "");
+                    string deliveryTenure = DDL_DeliveryTerms.SelectedValue == "4" ? txt_deltrms.Text.Trim() : (DDL_DeliveryTerms.SelectedValue != "0" ? SelectedItemText(DDL_DeliveryTerms) : "");
+                    string packageForwarding = DDL_pkgfrwd.SelectedValue == "3" ? txt_pkgfrwd.Text.Trim() : (DDL_pkgfrwd.SelectedValue != "0" ? SelectedItemText(DDL_pkgfrwd) : "");
                     string remarks = txt_remarks.Text?.Trim();
                     string referenceOption = rbYes.Checked ? "Yes" : "No";
                     string referenceName = referenceOption == "No" ? "N/A" : txt_clientrefname.Text?.Trim();
@@ -679,7 +689,7 @@ namespace Bill_Software.corporate.business.app
                         cmd.Parameters.AddWithValue("@DeliveryTenure", deliveryTenure);
                         cmd.Parameters.AddWithValue("@PackingCharges", packageForwarding);
                         cmd.Parameters.AddWithValue("@Remarks", remarks);
-                        cmd.Parameters.AddWithValue("@DetailedView", DDL_ItemViewType.SelectedItem.Text?.Trim());
+                        cmd.Parameters.AddWithValue("@DetailedView", SelectedItemText(DDL_ItemViewType).Trim());
                         cmd.Parameters.AddWithValue("@RecordType", recordtyp);
                         cmd.Parameters.AddWithValue("@DO_Number", DO_number);
                         cmd.Parameters.AddWithValue("@PO_Number", PO_number);
@@ -687,7 +697,7 @@ namespace Bill_Software.corporate.business.app
                         cmd.Parameters.AddWithValue("@Validity_StartDate", ValStart_Date);
                         cmd.Parameters.AddWithValue("@Validity_EndDate", ValEnd_Date);
                         cmd.Parameters.AddWithValue("@AddedById", userId);
-                        cmd.Parameters.AddWithValue("@DiscountView", DDL_DiscountView.SelectedItem.Text?.Trim());
+                        cmd.Parameters.AddWithValue("@DiscountView", SelectedItemText(DDL_DiscountView).Trim());
                         cmd.Parameters.AddWithValue("@TCS_Amount", tcsAmount);
                         cmd.Parameters.AddWithValue("@TCS_Percent", tcsPercent);
                         cmd.Parameters.AddWithValue("@Freight_Amount", deliveryAmount);
@@ -738,7 +748,7 @@ namespace Bill_Software.corporate.business.app
                     Debug.WriteLine("Create_quotation.MagicianNew: " + ex);
                     if (ex.StackTrace != null)
                         Debug.WriteLine("Create_quotation.MagicianNew stack: " + ex.StackTrace);
-                    ShowAlert("An unexpected error occurred while saving the document. Please try again.", true);
+                    ShowAlert(DescribeSaveFailure(ex), true);
                 }
             }
         }
@@ -790,7 +800,7 @@ namespace Bill_Software.corporate.business.app
                 if (IsMissingUnit(row.Table.Columns.Contains("Unit") ? row["Unit"]?.ToString() : null))
                     errors.Add(displayName + ": Unit (UOM) is required.");
                 if (IsInvalidTaxRate(row.Table.Columns.Contains("Tax_Rate") ? row["Tax_Rate"]?.ToString() : null))
-                    errors.Add(displayName + ": GST / Tax % must be a number (0 is allowed).");
+                    errors.Add(displayName + ": GST / Tax % must be a whole number from 0 to 100.");
             }
 
             if (errors.Count == 0) return true;
@@ -808,11 +818,132 @@ namespace Bill_Software.corporate.business.app
         {
             if (string.IsNullOrWhiteSpace(taxText)) return true;
             decimal tax;
-            return !decimal.TryParse(
+            if (!decimal.TryParse(
                 taxText.Trim(),
                 System.Globalization.NumberStyles.AllowDecimalPoint,
                 System.Globalization.CultureInfo.InvariantCulture,
-                out tax);
+                out tax))
+                return true;
+            // tbl_Quotaion_details.Service_tax_rate is int. A fractional percent becomes the generic save error.
+            if (tax < 0m || tax > 100m) return true;
+            return tax != decimal.Truncate(tax);
+        }
+
+        private static string SelectedItemText(ListControl list)
+        {
+            if (list == null || list.SelectedItem == null) return "";
+            return list.SelectedItem.Text ?? "";
+        }
+
+        private static string DescribeSaveFailure(Exception ex)
+        {
+            SqlException sql = ex as SqlException;
+            if (sql == null) sql = ex.InnerException as SqlException;
+            if (sql != null)
+            {
+                switch (sql.Number)
+                {
+                    case 8152:
+                    case 2628:
+                        return "A cart or terms value is longer than the database allows. Shorten specification, brand, remarks, or item fields and save again.";
+                    case 8114:
+                    case 8115:
+                    case 245:
+                        return "A rate, tax, freight, or percent value could not be stored. Use plain numbers and save again.";
+                    case 515:
+                        return "A required field is missing. Check the client, particulars view, and cart lines, then save again.";
+                    case 2627:
+                    case 2601:
+                        return "This quotation number was just used. Save again to take the next number.";
+                }
+            }
+            return "An unexpected error occurred while saving the document. Please try again.";
+        }
+
+        private bool TryValidateDocumentForSave(out string errorMessage)
+        {
+            DataTable cart = ViewState["PhaseProductData"] as DataTable;
+            if (!TryValidateCartCompleteness(cart, out errorMessage)) return false;
+            if (!TryValidateCartStorage(cart, out errorMessage)) return false;
+            return TryValidateCommercialTerms(out errorMessage);
+        }
+
+        private bool TryValidateCartStorage(DataTable cart, out string errorMessage)
+        {
+            errorMessage = null;
+            var errors = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < cart.Rows.Count; i++)
+            {
+                DataRow row = cart.Rows[i];
+                string displayName = GetProductDisplayName(
+                    row["ProductName"]?.ToString(),
+                    row.Table.Columns.Contains("Product_code") ? row["Product_code"]?.ToString() : null);
+                if ((row["Brand"]?.ToString() ?? "").Length > 250)
+                    errors.Add(displayName + ": Brand is longer than 250 characters.");
+                if ((row["Specification"]?.ToString() ?? "").Length > 200)
+                    errors.Add(displayName + ": Specification is longer than 200 characters.");
+                if ((row["ItemRemarks"]?.ToString() ?? "").Length > 300)
+                    errors.Add(displayName + ": Item remarks are longer than 300 characters.");
+                if ((row["ItemNo"]?.ToString() ?? "").Length > 100)
+                    errors.Add(displayName + ": Item number is longer than 100 characters.");
+                if ((row["MaterialNo"]?.ToString() ?? "").Length > 100)
+                    errors.Add(displayName + ": Material number is longer than 100 characters.");
+                if ((row["PackSize"]?.ToString() ?? "").Length > 100)
+                    errors.Add(displayName + ": Pack size is longer than 100 characters.");
+                string productId = row.Table.Columns.Contains("ProductId") ? (row["ProductId"]?.ToString() ?? "") : "";
+                if (productId.Length > 100)
+                    errors.Add(displayName + ": Product ID is longer than 100 characters.");
+            }
+            if (errors.Count == 0) return true;
+            errorMessage = string.Join(" ", errors.ToArray());
+            return false;
+        }
+
+        private bool TryValidateCommercialTerms(out string errorMessage)
+        {
+            errorMessage = null;
+            if (DDL_ItemViewType.SelectedItem == null || DDL_ItemViewType.SelectedValue == "0")
+            {
+                errorMessage = "Please select a Particulars View type.";
+                return false;
+            }
+            if (DDL_DiscountView.SelectedItem == null)
+            {
+                errorMessage = "Please select Discount Visibility.";
+                return false;
+            }
+            string tenure = DDL_DeliveryTerms.SelectedValue == "4"
+                ? (txt_deltrms.Text ?? "").Trim()
+                : SelectedItemText(DDL_DeliveryTerms);
+            if (tenure.Length > 50)
+            {
+                errorMessage = "Delivery tenure is longer than 50 characters.";
+                return false;
+            }
+            string packing = DDL_pkgfrwd.SelectedValue == "3"
+                ? (txt_pkgfrwd.Text ?? "").Trim()
+                : SelectedItemText(DDL_pkgfrwd);
+            if (packing.Length > 50)
+            {
+                errorMessage = "Package forwarding is longer than 50 characters.";
+                return false;
+            }
+            if ((txt_remarks.Text ?? "").Length > 500)
+            {
+                errorMessage = "Remarks are longer than 500 characters.";
+                return false;
+            }
+            if ((TextBox1.Text ?? "").Trim().Length > 100)
+            {
+                errorMessage = "Other charge name is longer than 100 characters.";
+                return false;
+            }
+            if (SelectedItemText(DDL_ItemViewType).Trim().Length > 50 || SelectedItemText(DDL_DiscountView).Trim().Length > 50)
+            {
+                errorMessage = "Particulars view or discount visibility is longer than 50 characters.";
+                return false;
+            }
+            return true;
         }
 
         private static void EnsureMasterBaselineColumns(DataTable dt)

@@ -237,6 +237,7 @@
             $(".datepicker").datepicker({ dateFormat: 'dd-M-yy', changeMonth: true, changeYear: true });
             $('#<%= cmbvendor.ClientID %>').select2({ placeholder: "Search Vendor..." });
             $('#<%= cmbClient.ClientID %>').select2({ placeholder: "Search Client..." });
+            $('#<%= cmbSalesPerson.ClientID %>').select2({ placeholder: "Search Sales Person..." });
             $('#<%= ddlPlaceOfSupply.ClientID %>').select2({ placeholder: "Search Place of Supply..." });
             $('#<%= cmbproduct_service.ClientID %>').select2({ placeholder: "Search Category..." });
 
@@ -339,8 +340,9 @@
                 if (qty <= 0) { messages.push(productName + ": Quantity must be greater than 0."); bad = true; }
                 if (isNaN(rate) || rate <= 0) { messages.push(productName + ": Base Rate must be greater than 0."); bad = true; }
                 if (unit === "") { messages.push(productName + ": Unit (UOM) is required."); bad = true; }
-                if (taxRaw === "" || isNaN(parseFloat(taxRaw))) {
-                    messages.push(productName + ": GST / Tax % must be a number (0 is allowed).");
+                var tax = parseFloat(taxRaw);
+                if (taxRaw === "" || isNaN(tax) || tax < 0 || tax > 100 || Math.floor(tax) !== tax) {
+                    messages.push(productName + ": GST / Tax % must be a whole number from 0 to 100.");
                     bad = true;
                 }
                 rows[i].style.backgroundColor = bad ? "#ffcccc" : "";
@@ -613,6 +615,14 @@
                                 <asp:DropDownList ID="ddlPlaceOfSupply" runat="server" CssClass="dropdown_style" Width="100%"></asp:DropDownList></td>
                         </tr>
                         <tr>
+                            <td align="right"><span style="color: red">*</span> Assigned Sales Person:</td>
+                            <td>
+                                <asp:DropDownList ID="cmbSalesPerson" runat="server" CssClass="dropdown_style select2-search" Width="100%"></asp:DropDownList>
+                            </td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
                             <td align="right">Enable Reference Details:</td>
                             <td>
                                 <asp:RadioButton ID="rbYes" runat="server" GroupName="referenceOption" Text="Yes" Checked="true" onclick="toggleReferenceFields('Yes')" />
@@ -683,7 +693,7 @@
                     <div style="text-align: center; margin-top: 20px;">
                         <asp:Button ID="btnCancelEdit" runat="server" Text="✖ Cancel Edit" CssClass="btn_style" Width="150px" OnClick="btnreset_Click" CausesValidation="false" />
                         &nbsp;&nbsp;&nbsp;&nbsp;
-                        <asp:Button ID="btnNext1" runat="server" Text="Next: Review Catalog/Cart ➔" CssClass="btn_style" Width="250px" OnClientClick="if(document.getElementById('ContentPlaceHolder1_cmbClient').value == ''){alert('Select Client.'); return false;} return true;" OnClick="btnNext1_Click" />
+                        <asp:Button ID="btnNext1" runat="server" Text="Next: Review Catalog/Cart ➔" CssClass="btn_style" Width="250px" OnClientClick="if(document.getElementById('ContentPlaceHolder1_cmbClient').value == '' || document.getElementById('ContentPlaceHolder1_cmbClient').value == '0'){alert('Select Client.'); return false;} if(document.getElementById('ContentPlaceHolder1_cmbSalesPerson').value == '' || document.getElementById('ContentPlaceHolder1_cmbSalesPerson').value == '0'){alert('Please assign a Sales Person.'); return false;} return true;" OnClick="btnNext1_Click" />
                     </div>
                 </asp:View>
 
