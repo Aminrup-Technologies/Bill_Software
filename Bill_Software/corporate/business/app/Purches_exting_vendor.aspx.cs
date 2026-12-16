@@ -33,6 +33,8 @@ namespace Bill_Software.corporate.business.app
                     dt.Columns.Add("TaxableAmount");
                     dt.Columns.Add("TaxApplicable");
                     dt.Columns.Add("VatRate");
+                    dt.Columns.Add("MSL_Value");
+                    dt.Columns.Add("MinTBO_Value");
                     dt.Columns.Add("Order", typeof(int));
                     ViewState["GridData"] = dt;
                 }
@@ -225,7 +227,7 @@ namespace Bill_Software.corporate.business.app
                 string query = "";
 
                 if (RadioButtonList1.SelectedValue == "Product")
-                    query = "SELECT ProductID as Code, ProductName as Name FROM tbl_NewProduct WHERE ProductName = @Name";
+                    query = "SELECT ProductID as Code, ProductName as Name, ISNULL(MSL_Value, 0) AS MSL_Value, ISNULL(MinTBO_Value, 0) AS MinTBO_Value FROM tbl_NewProduct WHERE ProductName = @Name AND CompanyID = @CompanyID";
                 else
                     query = "SELECT Service_code as Code, Service_name as Name FROM tbl_Service WHERE Service_name = @Name";
 
@@ -235,6 +237,8 @@ namespace Bill_Software.corporate.business.app
                     conn.Open();
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Name", itemName);
+                    if (RadioButtonList1.SelectedValue == "Product")
+                        cmd.Parameters.AddWithValue("@CompanyID", CompanyContext.CurrentCompanyID);
                     SqlDataAdapter da = new SqlDataAdapter(cmd);
                     da.Fill(dtItem);
                 }
@@ -256,6 +260,16 @@ namespace Bill_Software.corporate.business.app
                     newRow["TaxApplicable"] = "No";
                     newRow["VatRate"] = "0";
                     newRow["sepecification"] = "";
+                    if (RadioButtonList1.SelectedValue == "Product")
+                    {
+                        newRow["MSL_Value"] = dtItem.Rows[0]["MSL_Value"].ToString();
+                        newRow["MinTBO_Value"] = dtItem.Rows[0]["MinTBO_Value"].ToString();
+                    }
+                    else
+                    {
+                        newRow["MSL_Value"] = "";
+                        newRow["MinTBO_Value"] = "";
+                    }
 
                     currentGrid.Rows.Add(newRow);
 
@@ -298,6 +312,8 @@ namespace Bill_Software.corporate.business.app
                 RadioButtonList rblTax = (RadioButtonList)row.FindControl("RadioButtonList1");
                 DropDownList ddlVat = (DropDownList)row.FindControl("vat_parsentage");
                 TextBox txtOrder = (TextBox)row.FindControl("txtOrder");
+                TextBox txtMsl = (TextBox)row.FindControl("txtMsl");
+                TextBox txtMinTbo = (TextBox)row.FindControl("txtMinTbo");
 
                 if (txtSpec != null) dt.Rows[i]["sepecification"] = txtSpec.Text;
                 if (txtQty != null) dt.Rows[i]["Quantity"] = string.IsNullOrEmpty(txtQty.Text) ? "0" : txtQty.Text;
@@ -311,6 +327,8 @@ namespace Bill_Software.corporate.business.app
 
                 if (txtOrder != null)
                     dt.Rows[i]["Order"] = string.IsNullOrEmpty(txtOrder.Text) ? (i + 1) : Convert.ToInt32(txtOrder.Text);
+                if (txtMsl != null) dt.Rows[i]["MSL_Value"] = txtMsl.Text;
+                if (txtMinTbo != null) dt.Rows[i]["MinTBO_Value"] = txtMinTbo.Text;
             }
             GridData = dt;
         }
@@ -386,6 +404,10 @@ namespace Bill_Software.corporate.business.app
                     ((TextBox)e.Row.FindControl("DiscountAmount")).Text = drv["DiscountAmount"].ToString();
                     ((TextBox)e.Row.FindControl("TaxableAmount")).Text = drv["TaxableAmount"].ToString();
                     ((TextBox)e.Row.FindControl("txtOrder")).Text = drv["Order"].ToString();
+                    TextBox mslBox = (TextBox)e.Row.FindControl("txtMsl");
+                    TextBox tboBox = (TextBox)e.Row.FindControl("txtMinTbo");
+                    if (mslBox != null) mslBox.Text = drv["MSL_Value"].ToString();
+                    if (tboBox != null) tboBox.Text = drv["MinTBO_Value"].ToString();
 
                     RadioButtonList rbl = (RadioButtonList)e.Row.FindControl("RadioButtonList1");
                     if (rbl != null && drv["TaxApplicable"] != DBNull.Value && !string.IsNullOrEmpty(drv["TaxApplicable"].ToString()))
@@ -460,6 +482,20 @@ namespace Bill_Software.corporate.business.app
                 return;
             }
 
+            if (RadioButtonList1.SelectedValue == "Product")
+            {
+                foreach (DataRow planRow in GridData.Rows)
+                {
+                    decimal planMsl;
+                    decimal planTbo;
+                    if (!TryReadPlanValue(planRow["MSL_Value"], out planMsl) || !TryReadPlanValue(planRow["MinTBO_Value"], out planTbo))
+                    {
+                        ShowError("MSL Value and Min TBO Value must be zero or a positive number.");
+                        return;
+                    }
+                }
+            }
+
             string purchesId = GenerateID("tbl_Purches", "Purches_Id", "PR");
             string paymentId = GenerateID("tbl_Purchess_payment", "Payment_ID", "PN");
 
@@ -499,12 +535,20 @@ namespace Bill_Software.corporate.business.app
                         grandTotal += lineTotal;
                         totalTax += taxAmt;
 
+                        decimal lineMsl = 0m;
+                        decimal lineTbo = 0m;
+                        if (RadioButtonList1.SelectedValue == "Product")
+                        {
+                            TryReadPlanValue(row["MSL_Value"], out lineMsl);
+                            TryReadPlanValue(row["MinTBO_Value"], out lineTbo);
+                        }
+
                         string sqlDet = @"INSERT INTO tbl_purches_details 
                             (sl_no, Purches_id, Product_id, Product_name, vendor_rate, tax_applicable, tax_rate, Quantity, 
                              purches_rate, total_purches_rate, vat_amount, specification, DiscountPercent, DiscountAmount, 
-                             TaxableAmount, ShippedToLoc, ShippedDate, Purches_date, Client_id) 
+                             TaxableAmount, ShippedToLoc, ShippedDate, Purches_date, Client_id, MSL_Value, MinTBO_Value) 
                             VALUES (@sl, @pid, @prodid, @pname, @vrate, @taxapp, @trate, @qty, @prate, @totrate, @vat, @spec, 
-                             @discP, @discA, @taxable, @store, @sdate, @pdate, @clid)";
+                             @discP, @discA, @taxable, @store, @sdate, @pdate, @clid, @msl, @mintbo)";
 
                         SqlCommand cmdDet = new SqlCommand(sqlDet, conn, trans);
                         cmdDet.Parameters.AddWithValue("@sl", order);
@@ -526,11 +570,23 @@ namespace Bill_Software.corporate.business.app
                         cmdDet.Parameters.AddWithValue("@sdate", txt_stockadddate.Text);
                         cmdDet.Parameters.AddWithValue("@pdate", txtPurchesDate.Text);
                         cmdDet.Parameters.AddWithValue("@clid", lblvendor_id.Text);
+                        cmdDet.Parameters.AddWithValue("@msl", lineMsl);
+                        cmdDet.Parameters.AddWithValue("@mintbo", lineTbo);
                         cmdDet.ExecuteNonQuery();
 
                         if (RadioButtonList1.SelectedValue == "Product")
                         {
                             UpdateStock(pCode, pName, qty, rate, vatRate, DDL_ShippedTo.SelectedValue, DDL_ShippedTo.SelectedItem.Text, txt_stockadddate.Text, conn, trans);
+                            using (SqlCommand cmdPlan = new SqlCommand(
+                                "UPDATE tbl_NewProduct SET MSL_Value = @msl, MinTBO_Value = @mintbo, ModifiedOn = GETDATE() WHERE ProductID = @prodid AND CompanyID = @CompanyID",
+                                conn, trans))
+                            {
+                                cmdPlan.Parameters.AddWithValue("@msl", lineMsl);
+                                cmdPlan.Parameters.AddWithValue("@mintbo", lineTbo);
+                                cmdPlan.Parameters.AddWithValue("@prodid", pCode);
+                                cmdPlan.Parameters.AddWithValue("@CompanyID", CompanyContext.CurrentCompanyID);
+                                cmdPlan.ExecuteNonQuery();
+                            }
                         }
                     }
 
@@ -623,6 +679,17 @@ namespace Bill_Software.corporate.business.app
                     ShowError("Transaction Failed: " + ex.Message);
                 }
             }
+        }
+
+        private static bool TryReadPlanValue(object raw, out decimal value)
+        {
+            value = 0m;
+            string text = raw == null || raw == DBNull.Value ? "" : raw.ToString().Trim();
+            if (text.Length == 0) return true;
+            if (!decimal.TryParse(text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out value)
+                && !decimal.TryParse(text, out value))
+                return false;
+            return value >= 0m;
         }
 
         private void UpdateStock(string pid, string name, double qty, double rate, double tax, string sid, string sname, string date, SqlConnection c, SqlTransaction t)

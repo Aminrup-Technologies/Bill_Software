@@ -632,6 +632,16 @@
                                         <asp:DropDownList ID="vat_parsentage" runat="server" CssClass="textbox_style" onchange="calculateGrandTotal()"></asp:DropDownList>
                                     </ItemTemplate>
                                 </asp:TemplateField>
+                                <asp:TemplateField HeaderText="MSL">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="txtMsl" runat="server" CssClass="textbox_style" Width="45px"></asp:TextBox>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Min TBO">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="txtMinTbo" runat="server" CssClass="textbox_style" Width="50px"></asp:TextBox>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Order">
                                     <ItemTemplate>
                                         <asp:TextBox ID="txtOrder" runat="server" Width="30px" Text='<%# Eval("Order") %>' CssClass="textbox_style"></asp:TextBox>
