@@ -101,6 +101,8 @@ $created = Invoke-ItopRest -Payload @{
 "code=$($created.code) ref=$($created.objects.PSObject.Properties.Value.fields.ref)"
 ```
 
+Put the local register id at the start of `title`. When the new request follows an existing Flame-ex ticket, set `parent_request_id` in the same create to `SELECT UserRequest WHERE ref = '<R-xxxxx>' AND org_id = 7`. A description sentence is not the parent link.
+
 ## Assign (`ev_assign`)
 
 Only when the user asks. Prefer `core/apply_stimulus`.
