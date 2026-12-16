@@ -196,6 +196,7 @@ namespace Bill_Software.corporate.business.print
                     strbackdt.Append("<td style='width:10%; border:2px solid #6c6c6c; font-weight: bold;  text-align: right;  border-top:none;'>" + lblnetamount + "</td>");
                     strbackdt.Append("</tr>");
                     strbackdt.Append("</table>");
+                    strbackdt.Append(QuotationFreightHtml(false));
 
                     lblbackdata.Text = strbackdt.ToString();
                     // Since Direct Invoices are GST-only, this part remains unchanged for legacy data.
@@ -376,6 +377,7 @@ namespace Bill_Software.corporate.business.print
                         strp += "<td style='width:10%; border:2px solid #6c6c6c; font-weight: bold;  text-align: right;  border-top:none;'>" + lblnetamount.ToString() + "</td>";
                         strp += "</tr>";
                         strp += "</table>";
+                        strp += QuotationFreightHtml(true);
 
                         strp += "</td></tr><tr><td class='gap' style=''>&nbsp</td></tr></table>";
                     }
@@ -491,6 +493,7 @@ namespace Bill_Software.corporate.business.print
                         strp += "<td style='width:10%; border:2px solid #6c6c6c; font-weight: bold;  text-align: right;  border-top:none;'>" + lblnetamount.ToString() + "</td>";
                         strp += "</tr>";
                         strp += "</table>";
+                        strp += QuotationFreightHtml(true);
 
                         strp += "</td></tr><tr><td class='gap' style=''>&nbsp</td></tr></table>";
                     }
@@ -668,9 +671,57 @@ namespace Bill_Software.corporate.business.print
                 strbackdt.Append("<td style='width:10%; border:2px solid #6c6c6c; font-weight: bold;  text-align: right;  border-top:none;'>" + lblnetamount + "</td>");
                 strbackdt.Append("</tr>");
                 strbackdt.Append("</table>");
+                strbackdt.Append(QuotationFreightHtml(false));
 
                 lblbackdata.Text = strbackdt.ToString();
             }
+        }
+
+        private string QuotationFreightHtml(bool gstLayout)
+        {
+            string qno = lblqnumber.Text ?? "";
+            if (qno.Length == 0 || string.Equals(qno, "Direct", StringComparison.OrdinalIgnoreCase))
+                return "";
+
+            const string sql = @"SELECT TOP 1 Freight_Amount, Freight_VAT_Percent, sub_total
+                FROM tbl_Quotation
+                WHERE Quotation_no = @Quotation_no AND CompanyID = @CompanyID AND IsLatest = 1
+                ORDER BY ID DESC";
+            SqlParameter[] pram = {
+                new SqlParameter("@Quotation_no", qno),
+                new SqlParameter("@CompanyID", CompanyContext.CurrentCompanyID)
+            };
+            DataTable freight = DbCL.SPreturn_dt(sql, pram);
+            if (freight == null || freight.Rows.Count == 0)
+                return "";
+
+            decimal freightAmnt = freight.Rows[0]["Freight_Amount"] != DBNull.Value ? Convert.ToDecimal(freight.Rows[0]["Freight_Amount"]) : 0;
+            decimal freightPerc = freight.Rows[0]["Freight_VAT_Percent"] != DBNull.Value ? Convert.ToDecimal(freight.Rows[0]["Freight_VAT_Percent"]) : 0;
+            decimal subTotal = freight.Rows[0]["sub_total"] != DBNull.Value ? Convert.ToDecimal(freight.Rows[0]["sub_total"]) : 0;
+            if (freightPerc > 0)
+                freightAmnt = Math.Round(subTotal * freightPerc / 100m, 2);
+            if (freightAmnt <= 0)
+                return "";
+            string label = "Add: Freight Charges (" + freightPerc.ToString("0.##") + "%):";
+            string amount = freightAmnt.ToString("N2");
+
+            StringBuilder row = new StringBuilder();
+            row.Append("<table class='' style='border:0' width='100%'>");
+            row.Append("<tr>");
+            if (gstLayout)
+            {
+                row.Append("<td style='font-weight: bold; text-align: center' colspan='6'></td>");
+                row.Append("<td style='width:28%; font-weight: bold; text-align: right; background-color: #e31e24; color: white;' colspan='4'>" + label + "</td>");
+            }
+            else
+            {
+                row.Append("<td style='font-weight: bold; text-align: center' colspan='4'></td>");
+                row.Append("<td style='width:14%; font-weight: bold; text-align: right; background-color: #e31e24; color: white;'>" + label + "</td>");
+            }
+            row.Append("<td style='width:10%; border:2px solid #6c6c6c; font-weight: bold; text-align: right; border-top:none;'>" + amount + "</td>");
+            row.Append("</tr>");
+            row.Append("</table>");
+            return row.ToString();
         }
 
         protected void Button1_Click(object sender, EventArgs e) { }

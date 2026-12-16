@@ -655,6 +655,8 @@ namespace Bill_Software.corporate.business.app
                     decimal tcsPercent = ParseDecimal(txt_tcs_percent.Text);
                     decimal deliveryAmount = ParseDecimal(txt_delivery_amnt.Text);
                     decimal freightPercent = ParseDecimal(txt_freight_percent.Text);
+                    if (freightPercent > 0)
+                        deliveryAmount = Math.Round(new_sub_total * freightPercent / 100m, 2);
                     decimal otherAmount = ParseDecimal(txt_othr_amnt.Text);
                     decimal final_net_amount = Math.Round(new_Gross_amount, 2);
                     decimal final_service_tax = Math.Round(new_total_Service, 2);

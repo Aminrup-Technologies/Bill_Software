@@ -248,6 +248,7 @@
             $('#<%= cmbproduct_service.ClientID %>').select2({ placeholder: "Search Category..." });
 
             calculateCart();
+            calcFreightFromPercent();
         });
 
         function filterCatalog() {
@@ -341,6 +342,22 @@
                 document.getElementById('ftr-tax').innerText = totTax.toFixed(2);
                 document.getElementById('ftr-net').innerText = totNet.toFixed(2);
             }
+            var hid = document.getElementById('<%= hidFreightBase.ClientID %>');
+            if (hid) hid.value = totTaxable.toFixed(2);
+            calcFreightFromPercent();
+        }
+
+        function calcFreightFromPercent() {
+            var pctBox = document.getElementById('<%= txt_freight_percent.ClientID %>');
+            var amtBox = document.getElementById('<%= txt_delivery_amnt.ClientID %>');
+            if (!pctBox || !amtBox) return;
+            var pct = parseFloat(pctBox.value) || 0;
+            if (pct <= 0) return;
+            var baseEl = document.getElementById('ftr-taxable');
+            var hid = document.getElementById('<%= hidFreightBase.ClientID %>');
+            var base = baseEl ? (parseFloat(baseEl.innerText) || 0) : (hid ? (parseFloat(hid.value) || 0) : 0);
+            if (base <= 0) return;
+            amtBox.value = ((base * pct) / 100).toFixed(2);
         }
 
         function validateCart() {
@@ -1118,7 +1135,7 @@ window.onload = function () { togglePanel(); };
                     <td>
                         <asp:TextBox ID="txt_delivery_amnt" runat="server" CssClass="textbox_style" Width="80px" Text="0" onkeypress="return onlyNumberDecimal(event)"></asp:TextBox>
                         @
-                        <asp:TextBox ID="txt_freight_percent" runat="server" CssClass="textbox_style" Width="40px" Text="0" onkeypress="return onlyNumberDecimal(event)"></asp:TextBox>%
+                        <asp:TextBox ID="txt_freight_percent" runat="server" CssClass="textbox_style" Width="40px" Text="0" onkeypress="return onlyNumberDecimal(event)" onkeyup="calcFreightFromPercent()" onchange="calcFreightFromPercent()"></asp:TextBox>%
                     </td>
                     <td align="right">Other Charges:</td>
                     <td>Name:
@@ -1154,4 +1171,5 @@ window.onload = function () { togglePanel(); };
         </asp:View>
 
     </asp:MultiView>
+    <asp:HiddenField ID="hidFreightBase" runat="server" />
 </asp:Content>

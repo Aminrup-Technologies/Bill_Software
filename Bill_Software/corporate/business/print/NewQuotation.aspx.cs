@@ -256,6 +256,8 @@ namespace Bill_Software.corporate.business.print
                 decimal subTotal = dr["sub_total"] != DBNull.Value ? Convert.ToDecimal(dr["sub_total"]) : 0;
                 decimal freightAmnt = dr["Freight_Amount"] != DBNull.Value ? Convert.ToDecimal(dr["Freight_Amount"]) : 0;
                 decimal freightPerc = dr["Freight_VAT_Percent"] != DBNull.Value ? Convert.ToDecimal(dr["Freight_VAT_Percent"]) : 0;
+                if (freightPerc > 0)
+                    freightAmnt = Math.Round(subTotal * freightPerc / 100m, 2);
                 decimal tcsAmnt = dr["TCS_Amount"] != DBNull.Value ? Convert.ToDecimal(dr["TCS_Amount"]) : 0;
                 decimal otherAmnt = dr["OtherCharge_Amount"] != DBNull.Value ? Convert.ToDecimal(dr["OtherCharge_Amount"]) : 0;
 

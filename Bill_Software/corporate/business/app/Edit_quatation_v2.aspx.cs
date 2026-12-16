@@ -882,6 +882,8 @@ namespace Bill_Software.corporate.business.app
                         decimal tcsPercent = ParseDecimal(txt_tcs_percent.Text);
                         decimal deliveryAmount = ParseDecimal(txt_delivery_amnt.Text);
                         decimal freightPercent = ParseDecimal(txt_freight_percent.Text);
+                        if (freightPercent > 0)
+                            deliveryAmount = Math.Round(new_sub_total * freightPercent / 100m, 2);
                         decimal otherAmount = ParseDecimal(txt_othr_amnt.Text);
                         decimal finalNet = Math.Round(new_Gross_amount + tcsAmount + deliveryAmount + otherAmount, 2);
 
@@ -1084,6 +1086,8 @@ namespace Bill_Software.corporate.business.app
                     decimal tcsPercent = ParseDecimal(txt_tcs_percent.Text);
                     decimal deliveryAmount = ParseDecimal(txt_delivery_amnt.Text);
                     decimal freightPercent = ParseDecimal(txt_freight_percent.Text);
+                    if (freightPercent > 0)
+                        deliveryAmount = Math.Round(new_sub_total * freightPercent / 100m, 2);
                     decimal otherAmount = ParseDecimal(txt_othr_amnt.Text);
                     decimal finalNet = Math.Round(new_Gross_amount + tcsAmount + deliveryAmount + otherAmount, 2);
 
