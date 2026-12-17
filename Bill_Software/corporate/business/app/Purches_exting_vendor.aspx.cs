@@ -226,8 +226,13 @@ namespace Bill_Software.corporate.business.app
                 string itemName = cmbproduct_service.SelectedItem.Text;
                 string query = "";
 
+                bool productPlanColumns = ProductPlanColumnsExist();
                 if (RadioButtonList1.SelectedValue == "Product")
-                    query = "SELECT ProductID as Code, ProductName as Name, ISNULL(MSL_Value, 0) AS MSL_Value, ISNULL(MinTBO_Value, 0) AS MinTBO_Value FROM tbl_NewProduct WHERE ProductName = @Name AND CompanyID = @CompanyID";
+                {
+                    query = productPlanColumns
+                        ? "SELECT ProductID as Code, ProductName as Name, ISNULL(MSL_Value, 0) AS MSL_Value, ISNULL(MinTBO_Value, 0) AS MinTBO_Value FROM tbl_NewProduct WHERE ProductName = @Name AND CompanyID = @CompanyID"
+                        : "SELECT ProductID as Code, ProductName as Name FROM tbl_NewProduct WHERE ProductName = @Name AND CompanyID = @CompanyID";
+                }
                 else
                     query = "SELECT Service_code as Code, Service_name as Name FROM tbl_Service WHERE Service_name = @Name";
 
@@ -262,8 +267,16 @@ namespace Bill_Software.corporate.business.app
                     newRow["sepecification"] = "";
                     if (RadioButtonList1.SelectedValue == "Product")
                     {
-                        newRow["MSL_Value"] = dtItem.Rows[0]["MSL_Value"].ToString();
-                        newRow["MinTBO_Value"] = dtItem.Rows[0]["MinTBO_Value"].ToString();
+                        if (productPlanColumns)
+                        {
+                            newRow["MSL_Value"] = dtItem.Rows[0]["MSL_Value"].ToString();
+                            newRow["MinTBO_Value"] = dtItem.Rows[0]["MinTBO_Value"].ToString();
+                        }
+                        else
+                        {
+                            newRow["MSL_Value"] = "0";
+                            newRow["MinTBO_Value"] = "0";
+                        }
                     }
                     else
                     {
@@ -499,6 +512,9 @@ namespace Bill_Software.corporate.business.app
             string purchesId = GenerateID("tbl_Purches", "Purches_Id", "PR");
             string paymentId = GenerateID("tbl_Purchess_payment", "Payment_ID", "PN");
 
+            bool productPlanColumns = ProductPlanColumnsExist();
+            bool detailPlanColumns = DetailPlanColumnsExist();
+
             using (SqlConnection conn = new SqlConnection(connStr))
             {
                 conn.Open();
@@ -543,12 +559,19 @@ namespace Bill_Software.corporate.business.app
                             TryReadPlanValue(row["MinTBO_Value"], out lineTbo);
                         }
 
-                        string sqlDet = @"INSERT INTO tbl_purches_details 
+                        string sqlDet = detailPlanColumns
+                            ? @"INSERT INTO tbl_purches_details 
                             (sl_no, Purches_id, Product_id, Product_name, vendor_rate, tax_applicable, tax_rate, Quantity, 
                              purches_rate, total_purches_rate, vat_amount, specification, DiscountPercent, DiscountAmount, 
                              TaxableAmount, ShippedToLoc, ShippedDate, Purches_date, Client_id, MSL_Value, MinTBO_Value) 
                             VALUES (@sl, @pid, @prodid, @pname, @vrate, @taxapp, @trate, @qty, @prate, @totrate, @vat, @spec, 
-                             @discP, @discA, @taxable, @store, @sdate, @pdate, @clid, @msl, @mintbo)";
+                             @discP, @discA, @taxable, @store, @sdate, @pdate, @clid, @msl, @mintbo)"
+                            : @"INSERT INTO tbl_purches_details 
+                            (sl_no, Purches_id, Product_id, Product_name, vendor_rate, tax_applicable, tax_rate, Quantity, 
+                             purches_rate, total_purches_rate, vat_amount, specification, DiscountPercent, DiscountAmount, 
+                             TaxableAmount, ShippedToLoc, ShippedDate, Purches_date, Client_id) 
+                            VALUES (@sl, @pid, @prodid, @pname, @vrate, @taxapp, @trate, @qty, @prate, @totrate, @vat, @spec, 
+                             @discP, @discA, @taxable, @store, @sdate, @pdate, @clid)";
 
                         SqlCommand cmdDet = new SqlCommand(sqlDet, conn, trans);
                         cmdDet.Parameters.AddWithValue("@sl", order);
@@ -570,22 +593,28 @@ namespace Bill_Software.corporate.business.app
                         cmdDet.Parameters.AddWithValue("@sdate", txt_stockadddate.Text);
                         cmdDet.Parameters.AddWithValue("@pdate", txtPurchesDate.Text);
                         cmdDet.Parameters.AddWithValue("@clid", lblvendor_id.Text);
-                        cmdDet.Parameters.AddWithValue("@msl", lineMsl);
-                        cmdDet.Parameters.AddWithValue("@mintbo", lineTbo);
+                        if (detailPlanColumns)
+                        {
+                            cmdDet.Parameters.AddWithValue("@msl", lineMsl);
+                            cmdDet.Parameters.AddWithValue("@mintbo", lineTbo);
+                        }
                         cmdDet.ExecuteNonQuery();
 
                         if (RadioButtonList1.SelectedValue == "Product")
                         {
                             UpdateStock(pCode, pName, qty, rate, vatRate, DDL_ShippedTo.SelectedValue, DDL_ShippedTo.SelectedItem.Text, txt_stockadddate.Text, conn, trans);
-                            using (SqlCommand cmdPlan = new SqlCommand(
-                                "UPDATE tbl_NewProduct SET MSL_Value = @msl, MinTBO_Value = @mintbo, ModifiedOn = GETDATE() WHERE ProductID = @prodid AND CompanyID = @CompanyID",
-                                conn, trans))
+                            if (productPlanColumns)
                             {
-                                cmdPlan.Parameters.AddWithValue("@msl", lineMsl);
-                                cmdPlan.Parameters.AddWithValue("@mintbo", lineTbo);
-                                cmdPlan.Parameters.AddWithValue("@prodid", pCode);
-                                cmdPlan.Parameters.AddWithValue("@CompanyID", CompanyContext.CurrentCompanyID);
-                                cmdPlan.ExecuteNonQuery();
+                                using (SqlCommand cmdPlan = new SqlCommand(
+                                    "UPDATE tbl_NewProduct SET MSL_Value = @msl, MinTBO_Value = @mintbo, ModifiedOn = GETDATE() WHERE ProductID = @prodid AND CompanyID = @CompanyID",
+                                    conn, trans))
+                                {
+                                    cmdPlan.Parameters.AddWithValue("@msl", lineMsl);
+                                    cmdPlan.Parameters.AddWithValue("@mintbo", lineTbo);
+                                    cmdPlan.Parameters.AddWithValue("@prodid", pCode);
+                                    cmdPlan.Parameters.AddWithValue("@CompanyID", CompanyContext.CurrentCompanyID);
+                                    cmdPlan.ExecuteNonQuery();
+                                }
                             }
                         }
                     }
@@ -690,6 +719,33 @@ namespace Bill_Software.corporate.business.app
                 && !decimal.TryParse(text, out value))
                 return false;
             return value >= 0m;
+        }
+
+        private bool ProductPlanColumnsExist()
+        {
+            return ColumnExists("dbo.tbl_NewProduct", "MSL_Value")
+                && ColumnExists("dbo.tbl_NewProduct", "MinTBO_Value");
+        }
+
+        private bool DetailPlanColumnsExist()
+        {
+            return ColumnExists("dbo.tbl_purches_details", "MSL_Value")
+                && ColumnExists("dbo.tbl_purches_details", "MinTBO_Value");
+        }
+
+        private bool ColumnExists(string tableName, string columnName)
+        {
+            using (SqlConnection conn = new SqlConnection(connStr))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("SELECT COL_LENGTH(@TableName, @ColumnName)", conn))
+                {
+                    cmd.Parameters.Add("@TableName", SqlDbType.NVarChar, 256).Value = tableName;
+                    cmd.Parameters.Add("@ColumnName", SqlDbType.NVarChar, 128).Value = columnName;
+                    object result = cmd.ExecuteScalar();
+                    return result != null && result != DBNull.Value;
+                }
+            }
         }
 
         private void UpdateStock(string pid, string name, double qty, double rate, double tax, string sid, string sname, string date, SqlConnection c, SqlTransaction t)
