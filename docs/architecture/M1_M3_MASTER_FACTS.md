@@ -3,7 +3,7 @@
 **Ticket:** FLMX-SR-023 · iTop R-000347 · parent R-000345  
 **Mode:** read-only. No master schema change, no category merge, no product write.
 
-**Repository state:** uncommitted working-tree evidence. This file is not in HEAD `9850cb394d49d2093d219b459797a67cbd97f881`. Proposed documentation only. Not approved or completed work.
+**Repository state:** recorded evidence included in local commit `101fa879df80b1d192c8091a61376855727f930b`. That file was not in parent `9850cb394d49d2093d219b459797a67cbd97f881`. The SR-040 commit is local and unpushed. This SR-042 working-tree copy is not a new evidence collection.
 This record is evidence only. It does **not** authorize warehouse CRUD, stock repair, Gate 3, or further category merges.
 
 ## M2 category in use versus delete

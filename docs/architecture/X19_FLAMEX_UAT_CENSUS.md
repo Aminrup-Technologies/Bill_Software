@@ -5,7 +5,7 @@
 **Identity:** server `WIN-8H6JMQBVGP2\MSSQLSERVER2017`, database `flamex_uat`, login `flmxuat`, MCP `user-flamex_uat`.  
 **Scope:** Gate 2 §15 item 2. Formal X-18 LIVE census is not a substitute for this UAT re-check.
 
-**Repository state:** uncommitted working-tree evidence. This file is not in HEAD `9850cb394d49d2093d219b459797a67cbd97f881`. Proposed documentation only. Not approved or completed work.
+**Repository state:** recorded evidence included in local commit `101fa879df80b1d192c8091a61376855727f930b`. That file was not in parent `9850cb394d49d2093d219b459797a67cbd97f881`. The SR-040 commit is local and unpushed. This SR-042 working-tree copy is not a new evidence collection.
 This record is evidence only. It does **not** approve Gate 2, authorize Gate 3, start X-30 design, or authorize warehouse, stock, or master writes. `list_constraints` UNIQUE returned an empty error; uniqueness was taken from `describe_table`, `list_indexes`, `sys.indexes`, and `sys.key_constraints`.
 
 ## CompanyID presence
