@@ -9,15 +9,19 @@ Release baseline: `v2.1-security-foundation`.
 
 ## 1. Branch Strategy
 
-- **`master`** is the production trunk.
-- **`July_to_Sept26_DevNSupport`** tracks the same HEAD as `master` (integration line).
-- Create feature branches from **`master`**.
+- **`Oct_to_Dec26_DevNSupport`** is the current GitHub default and the quarter trunk.
+- **`Oct_to_Dec26_Support`** is the support and bug-fix integration line.
+- **`Oct_to_Dec26_Development`** is the new-development and enhancement integration line.
+- **`Oct_to_Dec26_Deployment`** is the standing working branch, the committed-and-merged baseline, and the release line. Stay on Deployment between tasks. Switch to Support or Development for the work, then return to Deployment. Publish UAT and LIVE from Deployment. Cut the next quarter branch from the final Deployment tip.
+- **`master`** is the production record after a successful LIVE publish.
+- Create a support ticket branch from Support. Create a development ticket branch from Development.
 - Do not rewrite `v2.1-security-foundation` history.
 - Do not change `AuthGuard`, `SecurePage`, `UserRoleAssignment`, or `UserCompanyAccess` without architectural review (see `.github/CODEOWNERS`).
+- Operating map: [`docs/operations/branch-pipelines.md`](docs/operations/branch-pipelines.md).
 
 ## 2. PR Process
 
-1. Open a PR against `master` using the repository pull-request template.
+1. Open a PR against the matching pipeline branch, using the repository pull-request template. Support and bug fixes target `Oct_to_Dec26_Support`. Development and enhancements target `Oct_to_Dec26_Development`. Release merges target `Oct_to_Dec26_Deployment`.
 2. Complete all four gates: **Security**, **Data**, **Regression**, **Scope**.
 3. Keep the change scoped. List modules you intentionally did not touch.
 4. Include test evidence and rollback impact.

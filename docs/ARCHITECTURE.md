@@ -185,7 +185,7 @@ Do not add a background service, in-process timer farm, or second scheduler stac
 
 ## Repository conventions
 
-- Trunk: `master`. Feature branches from `master`. Active integration branch: `July_to_Sept26_DevNSupport`. Do not rewrite `v2.1-security-foundation` history.
+- Quarter default: `Oct_to_Dec26_DevNSupport`. Standing working branch and committed-and-merged baseline: `Oct_to_Dec26_Deployment`. Support integration: `Oct_to_Dec26_Support`. Development integration: `Oct_to_Dec26_Development`. Switch to Support or Development for the task, then return to Deployment. The next quarter branch starts from the final Deployment tip. Production record: `master`. Operating map: [`operations/branch-pipelines.md`](operations/branch-pipelines.md). Do not rewrite `v2.1-security-foundation` history.
 - PRs: Security, Data, Regression, Scope gates. Merge commit unless a later program says otherwise.
 - Page docs: `RECURSIVE_INSTRUCTIONS.md`; unique facts only in `DOMAIN_*.md`. Do not create one markdown file per page.
 - Cursor: Ponytail (`.cursor/rules/ponytail.md`) + this file + [`CURSOR_RULES.md`](CURSOR_RULES.md). Working status: [`HANDOFF.md`](HANDOFF.md).

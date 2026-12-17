@@ -1,0 +1,24 @@
+---
+description: Standing Deployment checkout and required Support or Development switch prompts.
+alwaysApply: true
+---
+
+# Branch switch — Project_FLMX
+
+Standing working branch and committed-and-merged baseline: `Oct_to_Dec26_Deployment`. The next quarter branch starts from the final Deployment tip.
+
+## Before a task starts
+
+Name the current branch. Then suggest the switch that matches the work:
+
+- Support and bug fixing: switch to `Oct_to_Dec26_Support`
+- New development and enhancement: switch to `Oct_to_Dec26_Development`
+- Release, UAT publish, or LIVE publish: stay on `Oct_to_Dec26_Deployment`
+
+Wait for that switch before changing task files, unless the user already made the switch.
+
+## When a task completes
+
+Suggest switching back to `Oct_to_Dec26_Deployment`. Deployment and publish stay on that branch.
+
+Operating map: `docs/operations/branch-pipelines.md`.

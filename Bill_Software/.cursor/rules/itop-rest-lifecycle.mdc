@@ -5,7 +5,7 @@ alwaysApply: true
 
 # iTop REST lifecycle — Project_FLMX
 
-Repo: `Bill_Software` (Flame-ex). Support branch: `Oct_to_Dec26_DevNSupport`.
+Repo: `Bill_Software` (Flame-ex). Quarter default: `Oct_to_Dec26_DevNSupport`. Support branch: `Oct_to_Dec26_Support`. Development branch: `Oct_to_Dec26_Development`. Deployment branch: `Oct_to_Dec26_Deployment`.
 Local ids: `FLMX-{IR|SR|CR}-nnn`. One local id maps to one iTop UserRequest. Do not reuse ids.
 Register: `docs/operations/ticket-register.md`. Helper: `docs/operations/itop-rest-agent-playbook.md`.
 
