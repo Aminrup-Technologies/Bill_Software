@@ -36,7 +36,7 @@
 	</script>
 <script type="text/javascript">
     function ValidateDelete1() {
-        var answer = confirm("Want to Delete this Quotation?");
+        var answer = confirm("Want to Delete this document?");
         if (!answer) {
             return false;
         }
@@ -49,7 +49,7 @@
     <ContentTemplate>
         <table cellpadding="0" cellspacing="0" class="auto-style1">
         <tr>
-            <td colspan="6" bgcolor="#19658A">&nbsp;<span class="style2">&nbsp;Delete Quotation</span></td>
+            <td colspan="6" bgcolor="#19658A">&nbsp;<span class="style2">&nbsp;Delete Document</span></td>
         </tr>
         <tr>
             <td width="15%">&nbsp;</td>
@@ -82,6 +82,17 @@
             <tr>
                 <td>&nbsp;</td>
                 <td colspan="4">&nbsp;</td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td>&nbsp;</td>
+                <td colspan="2">Document Type</td>
+                <td colspan="2">
+                    <asp:RadioButtonList ID="rblDocumentType" runat="server" RepeatDirection="Horizontal">
+                        <asp:ListItem Selected="True" Value="Quotation">Quotation</asp:ListItem>
+                        <asp:ListItem Value="Purchase Order">Purchase Order</asp:ListItem>
+                    </asp:RadioButtonList>
+                </td>
                 <td>&nbsp;</td>
             </tr>
             <tr>
